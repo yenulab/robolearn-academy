@@ -1,0 +1,3666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>document.documentElement.dataset.portal = location.pathname.toLowerCase().endsWith("admin.html") ? "admin" : "student";</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <title>RoboLearn Academy | Learn to Code</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. DESIGN SYSTEM TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-base: #070b14;
+      --bg-elevated: #0d1424;
+      --bg-panel: rgba(16, 25, 43, 0.82);
+      --bg-panel-solid: #10192b;
+      --bg-input: #080e1b;
+      --border-subtle: rgba(126, 166, 214, 0.14);
+      --border-strong: rgba(126, 166, 214, 0.28);
+      --border-accent: rgba(88, 224, 240, 0.45);
+
+      --text-primary: #f2f7ff;
+      --text-secondary: #9fb0c7;
+      --text-muted: #6e819c;
+
+      --accent-cyan: #58e0f0;
+      --accent-blue: #7b9cff;
+      --accent-green: #4ee39b;
+      --accent-gold: #f7c35f;
+      --accent-rose: #ff6b8b;
+      --accent-purple: #a78bfa;
+
+      --grad-primary: linear-gradient(120deg, #58e0f0 0%, #869eff 100%);
+      --grad-gold: linear-gradient(120deg, #f7c35f 0%, #ff9f43 100%);
+      --grad-admin: linear-gradient(120deg, #f7c35f 0%, #ff7b7b 100%);
+      --grad-card: linear-gradient(145deg, rgba(20, 31, 52, 0.88), rgba(12, 19, 34, 0.94));
+
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.22);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.34);
+      --shadow-lg: 0 28px 80px rgba(0, 0, 0, 0.6);
+      --shadow-glow: 0 8px 28px rgba(88, 224, 240, 0.22);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 24px;
+      --sidebar-w: 276px;
+      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 70% 45% at 82% -10%, rgba(45, 118, 155, 0.24), transparent),
+        radial-gradient(ellipse 55% 40% at 10% 55%, rgba(56, 75, 145, 0.14), transparent),
+        linear-gradient(rgba(126, 166, 214, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(126, 166, 214, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      color: var(--text-primary);
+      font: 400 15.5px/1.6 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      padding-left: var(--sidebar-w);
+      overflow-x: hidden;
+    }
+
+    body.admin-active {
+      padding-left: 0;
+      background-image:
+        radial-gradient(ellipse 75% 45% at 80% -10%, rgba(247, 195, 95, 0.14), transparent),
+        radial-gradient(ellipse 55% 40% at 15% 60%, rgba(167, 139, 250, 0.1), transparent),
+        linear-gradient(rgba(126, 166, 214, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(126, 166, 214, 0.025) 1px, transparent 1px);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: rgba(126, 166, 214, 0.22); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(126, 166, 214, 0.38); }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button, a { cursor: pointer; }
+    a { color: var(--accent-cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.85em;
+      background: rgba(88, 224, 240, 0.1);
+      color: #9ef3fc;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(88, 224, 240, 0.16);
+    }
+
+    /* ==========================================================================
+       2. SIDEBAR & MOBILE DRAWER NAVIGATION
+       ========================================================================== */
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: var(--sidebar-w);
+      z-index: 40;
+      background: rgba(8, 13, 24, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-right: 1px solid var(--border-subtle);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.admin-active .sidebar { display: none; }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: rgba(3, 6, 14, 0.72);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .sidebar-backdrop.show { opacity: 1; pointer-events: auto; }
+
+    .sidebrand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 1.38rem;
+      font-weight: 900;
+      letter-spacing: -0.8px;
+      padding: 4px 8px;
+      margin-bottom: 28px;
+      color: var(--text-primary);
+    }
+    .sidebrand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--grad-primary);
+      color: #06121f;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      box-shadow: var(--shadow-glow);
+      flex-shrink: 0;
+    }
+    .sidebrand span {
+      background: var(--grad-gold);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .sidegroup {
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+    }
+    .sidegroup:last-of-type { border-bottom: 0; margin-bottom: 0; }
+    .sidegroup h4 {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+      padding: 0 12px;
+    }
+
+    .sideitem {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.91rem;
+      font-weight: 500;
+      margin: 2px 0;
+      transition: var(--transition);
+    }
+    .sideitem .si {
+      width: 20px;
+      text-align: center;
+      font-size: 1rem;
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+    .sideitem:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      transform: translateX(2px);
+    }
+    .sideitem:hover .si { color: var(--accent-cyan); }
+    .sideitem.active {
+      background: linear-gradient(100deg, rgba(88, 224, 240, 0.14), rgba(123, 156, 255, 0.1));
+      border-color: rgba(88, 224, 240, 0.28);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--accent-cyan);
+    }
+    .sideitem.active .si { color: var(--accent-cyan); }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px 12px 4px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent-green);
+      font-weight: 600;
+    }
+    .status-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    /* ==========================================================================
+       3. TOP APPBAR & DROPDOWN MENU
+       ========================================================================== */
+    .wrap {
+      width: min(1340px, calc(100% - 64px));
+      margin: 0 auto;
+    }
+
+    .appbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px 0 18px;
+    }
+    body.admin-active .appbar { display: none; }
+
+    .appbar-left { display: flex; align-items: center; gap: 14px; }
+    .mobile-side-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel-solid);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      font-size: 1.2rem;
+    }
+    .appbar h1 {
+      font-size: clamp(1.45rem, 2.5vw, 2rem);
+      font-weight: 850;
+      letter-spacing: -1px;
+      margin: 0;
+      line-height: 1.15;
+    }
+    .appbar-sub { margin: 3px 0 0; font-size: 0.88rem; color: var(--text-secondary); }
+    .appbar-right { display: flex; align-items: center; gap: 10px; position: relative; }
+
+    .account-menu-wrap { position: relative; }
+    .account-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 240px;
+      background: #111b2e;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 6px;
+      z-index: 50;
+      display: none;
+      animation: fadeDrop 0.16s ease;
+    }
+    .account-dropdown.open { display: block; }
+    @keyframes fadeDrop {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .dropdown-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 4px;
+    }
+    .dropdown-header strong { display: block; font-size: 0.9rem; color: var(--text-primary); }
+    .dropdown-header span { font-size: 0.78rem; color: var(--text-muted); }
+    .dropdown-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      text-align: left;
+      transition: var(--transition);
+    }
+    .dropdown-item:hover { background: rgba(255, 255, 255, 0.06); color: var(--text-primary); }
+    .dropdown-item.danger { color: var(--accent-rose); }
+    .dropdown-item.danger:hover { background: rgba(255, 107, 139, 0.12); }
+
+    /* ==========================================================================
+       4. BUTTONS, BADGES, INPUTS & SHARED COMPONENTS
+       ========================================================================== */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      background: var(--grad-primary);
+      color: #061321;
+      font-weight: 750;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-glow);
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); text-decoration: none; }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+    .btn.secondary {
+      background: rgba(22, 34, 56, 0.85);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      box-shadow: none;
+    }
+    .btn.secondary:hover:not(:disabled) {
+      background: rgba(31, 47, 77, 0.95);
+      border-color: rgba(126, 166, 214, 0.45);
+    }
+    .btn.gold {
+      background: var(--grad-gold);
+      color: #1c1204;
+      box-shadow: 0 8px 24px rgba(247, 195, 95, 0.25);
+    }
+    .btn.success {
+      background: rgba(78, 227, 155, 0.16);
+      border-color: rgba(78, 227, 155, 0.4);
+      color: #9bf7cb;
+      box-shadow: none;
+    }
+    .btn.success:hover { background: rgba(78, 227, 155, 0.26); }
+    .btn.ghost {
+      background: transparent;
+      border-color: var(--border-subtle);
+      color: var(--text-secondary);
+      box-shadow: none;
+    }
+    .btn.ghost:hover { background: rgba(255, 255, 255, 0.05); color: var(--text-primary); }
+    .btn.danger {
+      background: rgba(255, 107, 139, 0.14);
+      border-color: rgba(255, 107, 139, 0.35);
+      color: #ff9eb3;
+      box-shadow: none;
+    }
+    .btn.danger:hover { background: rgba(255, 107, 139, 0.24); }
+    .btn.small { padding: 7px 12px; font-size: 0.82rem; border-radius: 9px; }
+
+    .eyebrow {
+      color: var(--accent-cyan);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      font-size: 0.7rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(88, 224, 240, 0.12);
+      border: 1px solid rgba(88, 224, 240, 0.25);
+      color: #96f2fc;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .pill.green {
+      background: rgba(78, 227, 155, 0.13);
+      border-color: rgba(78, 227, 155, 0.32);
+      color: #8df5c3;
+    }
+    .pill.gold {
+      background: rgba(247, 195, 95, 0.14);
+      border-color: rgba(247, 195, 95, 0.34);
+      color: #ffe09e;
+    }
+    .pill.rose {
+      background: rgba(255, 107, 139, 0.14);
+      border-color: rgba(255, 107, 139, 0.34);
+      color: #ffb3c4;
+    }
+
+    .card, .panel, .stat {
+      background: var(--grad-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: var(--transition);
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-accent);
+      box-shadow: var(--shadow-md);
+    }
+    .iconbox {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, rgba(88, 224, 240, 0.16), rgba(123, 156, 255, 0.14));
+      border: 1px solid rgba(88, 224, 240, 0.24);
+      font-size: 1.45rem;
+    }
+    .card h3 { margin: 0; font-size: 1.05rem; font-weight: 750; letter-spacing: -0.2px; }
+    .card p { margin: 0; color: var(--text-secondary); font-size: 0.89rem; line-height: 1.55; }
+    .card .bottom {
+      margin-top: auto;
+      padding-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sectionhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin: 30px 0 16px;
+    }
+    .sectionhead h2 { margin: 4px 0 0; font-size: 1.46rem; font-weight: 800; letter-spacing: -0.6px; }
+    .muted { color: var(--text-secondary); font-size: 0.9rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+    .field {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      color: var(--text-primary);
+      min-height: 42px;
+      transition: var(--transition);
+    }
+    .field:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(88, 224, 240, 0.16);
+    }
+
+    .notice {
+      border: 1px solid rgba(247, 195, 95, 0.35);
+      background: rgba(247, 195, 95, 0.08);
+      color: #ffe3a8;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.89rem;
+    }
+    .notice.info {
+      border-color: rgba(88, 224, 240, 0.32);
+      background: rgba(88, 224, 240, 0.08);
+      color: #ccf7fc;
+    }
+
+    /* ==========================================================================
+       5. STUDENT PAGES & ENROLLMENT STATUS GATE
+       ========================================================================== */
+    main.wrap { min-height: calc(100vh - 150px); }
+    body.admin-active main.wrap { display: none; }
+
+    .page { display: none; padding-bottom: 64px; animation: pageIn 0.22s ease; }
+    .page.active { display: block; }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Pending Payment Banner for Unactivated Accounts */
+    .pending-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      padding: 18px 24px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(115deg, rgba(66, 45, 16, 0.85), rgba(36, 26, 16, 0.92));
+      border: 1px solid rgba(247, 195, 95, 0.45);
+      box-shadow: var(--shadow-sm);
+    }
+    .pending-banner.show { display: flex; }
+
+    .welcome-strip {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 28px 32px;
+      margin: 4px 0 20px;
+      border: 1px solid rgba(88, 224, 240, 0.28);
+      border-radius: var(--radius-xl);
+      background: linear-gradient(115deg, #112a3d 0%, #14223b 55%, #1d2647 100%);
+      box-shadow: var(--shadow-md);
+    }
+    .welcome-strip h2 {
+      margin: 6px 0 6px;
+      font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+      font-weight: 850;
+      letter-spacing: -0.9px;
+    }
+    .welcome-strip h2 span {
+      background: var(--grad-primary);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .welcome-strip p { margin: 0; color: #b5c6da; font-size: 0.94rem; max-width: 580px; }
+    .welcome-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .welcome-mark {
+      z-index: 1;
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--accent-cyan);
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+
+    .dashboard-profile {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: var(--grad-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .avatar {
+      width: 74px;
+      height: 74px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #a7eff5, #77b2df);
+      display: grid;
+      place-items: center;
+      font-size: 2.4rem;
+      box-shadow: 0 8px 24px rgba(88, 224, 240, 0.22);
+      flex-shrink: 0;
+    }
+    .profile-info { flex: 1; min-width: 0; }
+    .profile-info h2 { margin: 0; font-size: 1.38rem; font-weight: 800; letter-spacing: -0.4px; }
+    .profile-info p { margin: 2px 0 8px; color: var(--text-secondary); font-size: 0.88rem; }
+    .leveltag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(167, 139, 250, 0.15);
+      color: #cbb8ff;
+      border: 1px solid rgba(167, 139, 250, 0.32);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .profile-meta { display: flex; gap: 24px; text-align: right; flex-wrap: wrap; }
+    .profile-meta small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 3px;
+    }
+    .profile-meta b { font-size: 0.92rem; color: var(--text-primary); }
+
+    .dash-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .metric-panel {
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      background: linear-gradient(145deg, rgba(36, 31, 23, 0.9), rgba(20, 22, 29, 0.94));
+      border: 1px solid rgba(247, 195, 95, 0.24);
+      box-shadow: var(--shadow-sm);
+    }
+    .metric-panel.progress-panel {
+      background: linear-gradient(145deg, rgba(16, 41, 31, 0.9), rgba(14, 24, 27, 0.94));
+      border-color: rgba(78, 227, 155, 0.24);
+    }
+    .metric-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .progress-panel .metric-title { color: var(--accent-green); }
+    .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .metric {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      min-height: 74px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .metric span {
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      line-height: 1.35;
+    }
+    .metric strong { font-size: 1.38rem; font-weight: 850; letter-spacing: -0.6px; color: var(--text-primary); }
+    .panel-note { margin: 15px 0 0; font-size: 0.85rem; font-weight: 600; color: var(--accent-gold); }
+    .progress-panel .panel-note { color: var(--accent-green); }
+
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 18px 0 28px; }
+    .stat strong { display: block; font-size: 1.3rem; font-weight: 850; letter-spacing: -0.4px; margin-bottom: 2px; }
+    .stat span { font-size: 0.82rem; color: var(--text-secondary); }
+
+    /* ==========================================================================
+       6. FULL 7-SUBJECT COURSE PLAYER & INTERACTIVE WORKSPACE
+       ========================================================================== */
+    .subject-pills-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 16px 0 20px;
+    }
+    .subj-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: rgba(16, 25, 43, 0.85);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    .subj-tab:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .subj-tab.active {
+      background: linear-gradient(120deg, rgba(88, 224, 240, 0.18), rgba(123, 156, 255, 0.14));
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(88, 224, 240, 0.15);
+    }
+
+    .course-layout {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .lesson-sidebar { position: sticky; top: 20px; }
+    .lesson-sidebar h3 { margin: 0 0 4px; font-size: 1.05rem; }
+    .lesson-list { display: flex; flex-direction: column; gap: 7px; margin: 12px 0 14px; }
+    .lesson-btn {
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: rgba(9, 15, 29, 0.75);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.87rem;
+      font-weight: 500;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .lesson-btn:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .lesson-btn.active {
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+      background: rgba(88, 224, 240, 0.14);
+      font-weight: 600;
+    }
+    .lesson-btn.done-item { border-left: 3px solid var(--accent-green); }
+    .lesson-btn.locked-item { opacity: 0.72; }
+
+    .progress-bar-wrap {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--grad-primary);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    .lesson-content { padding: 26px; }
+    .lesson-content h2 { margin: 0 0 12px; font-size: 1.5rem; letter-spacing: -0.5px; }
+    .lesson-content h3 { margin: 20px 0 8px; font-size: 1.06rem; color: #dce9fa; }
+    .lesson-content p, .lesson-content li { color: #c2d2e6; line-height: 1.65; }
+
+    /* Locked Lesson Gate Card */
+    .locked-gate {
+      text-align: center;
+      padding: 38px 24px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(155deg, rgba(38, 28, 16, 0.7), rgba(16, 22, 38, 0.92));
+      border: 1px dashed rgba(247, 195, 95, 0.45);
+      margin: 12px 0;
+    }
+    .locked-gate-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: rgba(247, 195, 95, 0.14);
+      border: 1px solid rgba(247, 195, 95, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 1.9rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .code-wrap {
+      position: relative;
+      margin: 14px 0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #060b14;
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .code {
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      padding: 15px;
+      color: #b7f4e0;
+      font: 400 0.88rem/1.6 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    /* Live Interactive Code Sandbox */
+    .sandbox-box {
+      margin-top: 20px;
+      border: 1px solid rgba(88, 224, 240, 0.3);
+      border-radius: var(--radius-md);
+      background: rgba(8, 14, 26, 0.9);
+      overflow: hidden;
+    }
+    .sandbox-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 11px 16px;
+      background: linear-gradient(90deg, rgba(88, 224, 240, 0.14), rgba(123, 156, 255, 0.1));
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .sandbox-head strong { font-size: 0.9rem; color: #e6fbff; display: flex; align-items: center; gap: 8px; }
+    .sandbox-split { display: grid; grid-template-columns: 1fr 1fr; min-height: 240px; }
+    .sandbox-editor {
+      width: 100%;
+      min-height: 240px;
+      resize: vertical;
+      border: 0;
+      border-right: 1px solid var(--border-subtle);
+      background: #060a12;
+      color: #9ef7d8;
+      padding: 14px;
+      font: 400 0.86rem/1.55 'JetBrains Mono', monospace;
+    }
+    .sandbox-editor:focus { outline: none; background: #080d17; }
+    .sandbox-preview-wrap { display: flex; flex-direction: column; background: #ffffff; }
+    .sandbox-preview-bar {
+      background: #e9eef5;
+      color: #475569;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-bottom: 1px solid #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .sandbox-frame { width: 100%; flex: 1; min-height: 212px; border: 0; background: #ffffff; }
+
+    /* Interactive Lesson Checkpoint (for Python, C++, Scratch) */
+    .checkpoint-box {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: rgba(123, 156, 255, 0.08);
+      border: 1px solid rgba(123, 156, 255, 0.3);
+    }
+    .checkpoint-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.96rem;
+      color: #dbe7ff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cp-options { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .cp-opt {
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(9, 15, 29, 0.8);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      transition: var(--transition);
+    }
+    .cp-opt:hover { border-color: var(--accent-cyan); background: rgba(88, 224, 240, 0.1); }
+    .cp-opt.right { border-color: var(--accent-green); background: rgba(78, 227, 155, 0.16); color: #c7ffe3; }
+    .cp-opt.wrong { border-color: var(--accent-rose); background: rgba(255, 107, 139, 0.16); color: #ffc6d3; }
+
+    /* ==========================================================================
+       7. RESOURCES, CHALLENGES, QUIZ & FAQ
+       ========================================================================== */
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 22px; }
+    .toolbar input { flex: 1; min-width: 220px; }
+
+    .product-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 10px;
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+    }
+    .product-row:hover { background: rgba(255, 255, 255, 0.03); }
+    .product-row.active-sheet { background: rgba(88, 224, 240, 0.08); border-color: rgba(88, 224, 240, 0.25); }
+    .product-row:last-child { border-bottom: 0; }
+    .product-row h3 { margin: 0; font-size: 1rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .product-row p { margin: 4px 0 0; color: var(--text-secondary); font-size: 0.88rem; }
+    .row-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+    .checkline {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 0;
+      color: #d7e5f3;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .checkline input { width: 17px; height: 17px; accent-color: var(--accent-cyan); cursor: pointer; }
+
+    .hint-drawer { margin-top: 6px; border-top: 1px solid var(--border-subtle); padding-top: 8px; }
+    .hint-toggle { background: transparent; border: 0; padding: 0; color: var(--accent-cyan); font-size: 0.82rem; font-weight: 600; }
+    .hint-body {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(9, 15, 29, 0.8);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.83rem;
+      color: #c6d7eb;
+    }
+    .hint-body.open { display: block; }
+
+    .quizq {
+      padding: 18px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      background: rgba(9, 15, 29, 0.65);
+    }
+    .quizq-title { display: block; margin-bottom: 10px; font-size: 0.98rem; }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 13px;
+      margin: 7px 0;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: #d5e4f2;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .option:hover { border-color: var(--border-strong); background: rgba(255, 255, 255, 0.03); }
+    .option:has(input:checked) { border-color: var(--accent-cyan); background: rgba(88, 224, 240, 0.12); }
+    .option.correct-ans { border-color: var(--accent-green) !important; background: rgba(78, 227, 155, 0.15) !important; color: #d9ffec; }
+    .option.wrong-ans { border-color: var(--accent-rose) !important; background: rgba(255, 107, 139, 0.15) !important; color: #ffd6df; }
+    .q-feedback { margin-top: 8px; font-size: 0.84rem; padding: 8px 12px; border-radius: 8px; }
+    .q-feedback.ok { background: rgba(78, 227, 155, 0.12); color: #96f7c8; }
+    .q-feedback.bad { background: rgba(255, 107, 139, 0.12); color: #ffb3c4; }
+    .result {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(78, 227, 155, 0.13);
+      border: 1px solid rgba(78, 227, 155, 0.35);
+      color: #c3ffe1;
+      margin-top: 16px;
+    }
+
+    .faq-item { border-bottom: 1px solid var(--border-subtle); }
+    .faq-item:last-child { border-bottom: 0; }
+    .faq-q {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      padding: 15px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text-primary);
+    }
+    .faq-q span { color: var(--accent-cyan); font-size: 1.2rem; transition: transform 0.2s ease; }
+    .faq-item.open .faq-q span { transform: rotate(45deg); }
+    .faq-a { display: none; padding: 0 4px 16px; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; }
+    .faq-item.open .faq-a { display: block; }
+
+    /* ==========================================================================
+       8. INSTRUCTOR ADMIN CONSOLE (PORTAL #2)
+       ========================================================================== */
+    .admin-console {
+      display: none;
+      min-height: 100vh;
+      padding-bottom: 64px;
+    }
+    body.admin-active .admin-console { display: block; }
+
+    .admin-topbar {
+      background: rgba(12, 16, 28, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(247, 195, 95, 0.25);
+      padding: 16px 0;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .admin-topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .admin-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: -0.5px;
+    }
+    .admin-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--grad-admin);
+      color: #1c1006;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .admin-grid-main {
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+      margin-top: 22px;
+    }
+    .form-group { margin-bottom: 13px; }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #cbd8ea;
+      margin-bottom: 5px;
+    }
+    .input-with-btn { display: flex; gap: 8px; }
+    .input-with-btn input { flex: 1; min-width: 0; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: rgba(8, 13, 24, 0.7);
+    }
+    table.admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+    table.admin-table th {
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+    table.admin-table td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+    table.admin-table tr:last-child td { border-bottom: 0; }
+    table.admin-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .pwd-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+    }
+    .table-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* ==========================================================================
+       9. AUTH SCREEN, MODALS & TOASTS
+       ========================================================================== */
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background:
+        radial-gradient(circle at 75% 15%, rgba(45, 118, 155, 0.32) 0, transparent 36rem),
+        radial-gradient(circle at 20% 85%, rgba(78, 92, 175, 0.22) 0, transparent 32rem),
+        #060a12;
+      backdrop-filter: blur(14px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .auth-card {
+      width: min(460px, 100%);
+      background: linear-gradient(155deg, rgba(19, 30, 50, 0.96), rgba(11, 18, 32, 0.99));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 30px;
+      box-shadow: var(--shadow-lg);
+    }
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .auth-logo-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: -0.8px;
+    }
+    .auth-logo-left span {
+      background: var(--grad-gold);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .auth-card h1 { font-size: 1.7rem; font-weight: 850; letter-spacing: -0.8px; margin: 8px 0 6px; }
+    .auth-card p { color: var(--text-secondary); margin: 0 0 16px; font-size: 0.9rem; }
+    .auth-tabs {
+      display: flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+    .auth-tabs button {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 9px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      transition: var(--transition);
+    }
+    .auth-tabs button.active { background: #1a2b46; color: #ffffff; }
+    .auth-card label { display: block; color: #cbd8ea; font-size: 0.83rem; font-weight: 600; margin: 11px 0 5px; }
+    .auth-card input, .auth-card select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      color: #ffffff;
+    }
+    .auth-card input:focus, .auth-card select:focus { outline: none; border-color: var(--accent-cyan); }
+    .auth-error {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: rgba(255, 107, 139, 0.14);
+      border: 1px solid rgba(255, 107, 139, 0.35);
+      color: #ffb8c8;
+      font-size: 0.84rem;
+    }
+    .auth-error.show { display: block; }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border-subtle); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 14, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 120;
+      display: none;
+      place-items: center;
+      padding: 18px;
+    }
+    .modal-backdrop.show { display: grid; }
+    .modal {
+      width: min(500px, 100%);
+      background: #10192b;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      box-shadow: var(--shadow-lg);
+      animation: pageIn 0.18s ease;
+    }
+    .modal h2 { margin: 4px 0 8px; font-size: 1.35rem; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 250;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #132038;
+      border: 1px solid var(--border-accent);
+      color: var(--text-primary);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 360px;
+      animation: toastIn 0.22s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 24px 0;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+    body.admin-active footer { display: none; }
+    .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+
+
+    /* Easy-to-read lesson helpers */
+    .goal-box, .words-box, .tip-box, .try-box {
+      padding: 13px 16px; border-radius: var(--radius-md); margin: 14px 0; font-size: 0.93rem; line-height: 1.6;
+    }
+    .goal-box { background: rgba(88,224,240,0.1); border: 1px solid rgba(88,224,240,0.32); color: #d9f7fc; }
+    .words-box { background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.32); color: #e4dbff; }
+    .words-box ul { margin: 8px 0 0; padding-left: 18px; }
+    .words-box li { margin: 4px 0; color: #e4dbff; }
+    .tip-box { background: rgba(247,195,95,0.09); border: 1px solid rgba(247,195,95,0.32); color: #ffe6b0; }
+    .try-box { background: rgba(78,227,155,0.09); border: 1px solid rgba(78,227,155,0.32); color: #c9ffe4; }
+    .sandbox-help { margin: 0; padding: 9px 16px; font-size: 0.84rem; color: var(--text-secondary); border-bottom: 1px solid var(--border-subtle); }
+
+    /* Simple 3-step guides */
+    .how-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 20px; }
+    .how-step { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; background: var(--grad-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+    .how-num { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--grad-primary); color: #061321; font-weight: 800; display: grid; place-items: center; }
+    .how-strip.gold .how-num { background: var(--grad-gold); color: #1c1204; }
+    .how-step strong { display: block; font-size: 0.93rem; margin-bottom: 2px; }
+    .how-step span { font-size: 0.83rem; color: var(--text-secondary); }
+    @media (max-width: 900px) { .how-strip { grid-template-columns: 1fr; } }
+
+
+    /* Project-based learning */
+    .step-label { margin: 26px 0 10px; font-size: 0.78rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-cyan); }
+    .project-box { background: rgba(78,227,155,0.08); border: 1px solid rgba(78,227,155,0.32); border-radius: var(--radius-md); padding: 16px 18px; }
+    .project-box > strong { font-size: 1.05rem; color: #c9ffe4; }
+    .project-box p { margin: 6px 0 8px; }
+    .task-list { margin: 8px 0 0; padding-left: 22px; }
+    .task-list li { margin: 6px 0; color: #d4f7e6; }
+    .check-bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+    .result-card { border-radius: var(--radius-md); padding: 16px 18px; margin: 6px 0 12px; }
+    .result-card h3 { margin: 0 0 6px; font-size: 1.1rem; }
+    .result-card p { margin: 0 0 10px; }
+    .result-card.ok { background: rgba(78,227,155,0.13); border: 1px solid rgba(78,227,155,0.4); color: #c3ffe1; }
+    .result-card.ok p { color: #c3ffe1; }
+    .result-card.bad { background: rgba(247,195,95,0.1); border: 1px solid rgba(247,195,95,0.4); color: #ffe6b0; }
+    .result-card.bad p { color: #ffe6b0; }
+    .check-group h4 { margin: 14px 0 8px; font-size: 0.95rem; }
+    .check-item { border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px 14px; margin: 8px 0; background: rgba(9,15,29,0.6); }
+    .check-item.ok { border-color: rgba(78,227,155,0.35); }
+    .check-item.ok .check-title { color: #8df5c3; }
+    .check-item.bad { border-color: rgba(255,107,139,0.4); }
+    .check-item.bad .check-title { color: #ffb3c4; font-weight: 600; }
+    .fix-box { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(88,224,240,0.08); border: 1px solid rgba(88,224,240,0.25); font-size: 0.9rem; color: #d9f7fc; line-height: 1.6; }
+    .fix-box pre.code.mini { margin: 8px 0 0; padding: 10px 12px; background: #060b14; border: 1px solid var(--border-strong); border-radius: 10px; font-size: 0.82rem; white-space: pre-wrap; }
+    .solution-box { margin: 14px 0; padding: 16px 18px; border-radius: var(--radius-md); background: rgba(123,156,255,0.08); border: 1px solid rgba(123,156,255,0.3); }
+    .solution-box h3 { margin: 0 0 6px; }
+    .solution-box h4 { margin: 14px 0 6px; }
+    .solution-box ul { padding-left: 20px; margin: 0 0 12px; }
+    .goal-box, .words-box, .tip-box { padding: 13px 16px; border-radius: var(--radius-md); margin: 14px 0; font-size: 0.93rem; line-height: 1.6; }
+
+    /* Show / hide password buttons */
+    .pw-wrap { position: relative; display: block; width: 100%; flex: 1; min-width: 0; }
+    .pw-wrap > input { width: 100%; padding-right: 64px !important; }
+    .pw-toggle {
+      position: absolute; top: 50%; right: 8px; transform: translateY(-50%);
+      border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.06);
+      color: var(--text-secondary); border-radius: 7px; padding: 4px 9px;
+      font-size: 0.72rem; font-weight: 700; line-height: 1.2;
+    }
+    .pw-toggle:hover { color: var(--text-primary); background: rgba(255,255,255,0.12); }
+
+    /* ==========================================================================
+       10. RESPONSIVE & PRINT STYLES
+       ========================================================================== */
+    @media (max-width: 1050px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .course-layout, .admin-grid-main { grid-template-columns: 1fr; }
+      .lesson-sidebar { position: static; }
+      .lesson-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sandbox-split { grid-template-columns: 1fr; }
+      .sandbox-editor { border-right: 0; border-bottom: 1px solid var(--border-subtle); min-height: 200px; }
+    }
+
+    @media (max-width: 900px) {
+      body { padding-left: 0; }
+      .sidebar { transform: translateX(-105%); }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-side-toggle { display: inline-flex; }
+      .wrap { width: calc(100% - 32px); }
+      .dash-panels { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .appbar { padding: 18px 0 14px; }
+      .appbar-right .btn span.hide-xs { display: none; }
+      .welcome-strip { padding: 20px; }
+      .welcome-mark { display: none; }
+      .dashboard-profile { flex-wrap: wrap; padding: 18px; }
+      .profile-meta {
+        width: 100%;
+        text-align: left;
+        justify-content: space-between;
+        border-top: 1px solid var(--border-subtle);
+        padding-top: 12px;
+      }
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid, .lesson-list { grid-template-columns: 1fr; }
+      .product-row { flex-direction: column; align-items: flex-start; }
+      .auth-card { padding: 24px 20px; }
+    }
+
+    @media print {
+      body { background: #ffffff !important; color: #111111 !important; padding-left: 0 !important; }
+      .sidebar, .sidebar-backdrop, .appbar, footer, .no-print, .actions, .toolbar, #resource-list, .sectionhead, .auth-screen, .modal-backdrop, .toast-container, .admin-console {
+        display: none !important;
+      }
+      .page { display: none !important; }
+      #resources { display: block !important; }
+      #print-sheet {
+        display: block !important;
+        background: #ffffff !important;
+        color: #111111 !important;
+        border: 1px solid #cccccc !important;
+        box-shadow: none !important;
+      }
+      #print-sheet .muted, #print-sheet p, #print-sheet li { color: #222222 !important; }
+      #print-sheet .code-wrap { border: 1px solid #bbbbbb !important; background: #f8fafc !important; }
+      #print-sheet .code { color: #0f172a !important; }
+    }
+
+    /* Final visual refinement: cleaner spacing, calmer surfaces, clearer focus */
+    :root {
+      --bg-base: #080d18;
+      --bg-elevated: #101a2b;
+      --bg-panel: rgba(17, 28, 46, 0.9);
+      --bg-panel-solid: #111c2e;
+      --border-subtle: rgba(151, 177, 213, 0.15);
+      --border-strong: rgba(151, 177, 213, 0.27);
+      --accent-cyan: #69d9e8;
+      --accent-blue: #91aaff;
+      --grad-primary: linear-gradient(125deg, #65d8e8 0%, #8ca4ff 100%);
+      --radius-sm: 12px;
+      --radius-md: 17px;
+      --radius-lg: 22px;
+      --radius-xl: 28px;
+    }
+    body { line-height: 1.65; }
+    h1, h2, h3 { letter-spacing: -0.035em; line-height: 1.2; }
+    .panel, .auth-card, .welcome-strip, .dashboard-profile, .admin-card {
+      border-color: var(--border-subtle);
+      box-shadow: 0 16px 44px rgba(0,0,0,.2);
+    }
+    .panel { border-radius: var(--radius-lg); }
+    .btn { min-height: 40px; border-radius: 11px; }
+    .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+    .sideitem:focus-visible, .lesson-btn:focus-visible {
+      outline: 3px solid rgba(105,217,232,.55);
+      outline-offset: 3px;
+    }
+    .sideitem { border-radius: 11px; padding-top: 11px; padding-bottom: 11px; }
+    .sideitem.active { box-shadow: inset 3px 0 0 var(--accent-cyan); }
+    .appbar { padding-top: 24px; padding-bottom: 20px; }
+    .appbar h1 { font-size: clamp(1.35rem, 2.5vw, 1.8rem); }
+    .welcome-strip { border-radius: 24px; padding: clamp(22px, 4vw, 38px); }
+    .welcome-strip h2 { font-size: clamp(1.55rem, 3vw, 2.25rem); max-width: 720px; }
+    .welcome-strip p { max-width: 680px; }
+    .how-strip { gap: 12px; }
+    .how-step { border-radius: 16px; padding: 15px; }
+    .auth-screen { backdrop-filter: blur(16px); }
+    .auth-card { border-radius: 24px; }
+    input, select, textarea { border-radius: 11px !important; }
+    .lesson-btn { border-radius: 12px; }
+    .code-wrap, pre.code { border-radius: 14px; }
+    .pill { border-radius: 999px; }
+    @media (max-width: 600px) {
+      .appbar { padding-top: 16px; }
+      .welcome-actions { gap: 9px; }
+      .welcome-actions .btn { width: 100%; }
+    }
+  
+    /* Separate student and instructor entry pages */
+    html[data-portal="student"] #mode-admin-btn,
+    html[data-portal="student"] #admin-auth-pane,
+    html[data-portal="student"] .admin-console { display:none !important; }
+    html[data-portal="student"] .auth-tabs { display:none !important; }
+    html[data-portal="admin"] #mode-student-btn,
+    html[data-portal="admin"] #student-auth-pane,
+    html[data-portal="admin"] .appbar,
+    html[data-portal="admin"] main.wrap,
+    html[data-portal="admin"] footer { display:none !important; }
+    html[data-portal="admin"] .auth-tabs { display:none !important; }
+    html[data-portal="admin"] #admin-auth-pane { display:block !important; }
+    .portal-switch-link { display:block; text-align:center; margin-top:18px; color:var(--text-secondary); font-size:.88rem; }
+    .portal-switch-link a { color:var(--accent-cyan); font-weight:700; text-decoration:none; }
+
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       1. DUAL SIGN-IN OVERLAY (STUDENT LOGIN & INSTRUCTOR ADMIN LOGIN)
+       ======================================================================== -->
+  <div class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-left">
+          <div class="sidebrand-logo">R</div>
+          Robo<span>Learn</span> ✨
+        </div>
+        <span class="pill" id="cloud-status-pill">Cloud Sync</span>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="mode-student-btn" class="active" type="button">🎓 Student</button>
+        <button id="mode-admin-btn" type="button">🔐 Instructor</button>
+      </div>
+
+      <!-- STUDENT LOGIN FORM -->
+      <div id="student-auth-pane">
+        <h1>Student Sign In</h1>
+        <p>Type the username and password your instructor gave you.</p>
+
+        <form id="student-login-form" novalidate>
+          <label for="stu-username">Student Username</label>
+          <input id="stu-username" required placeholder="e.g. alex_builds" autocomplete="username" />
+
+          <label for="stu-password">Password</label>
+          <input id="stu-password" type="password" required placeholder="Enter your assigned password" autocomplete="current-password" />
+
+          <div class="auth-error" id="stu-auth-error" role="alert"></div>
+
+          <button class="btn" type="submit" style="width:100%; margin-top:16px;">
+            Sign In →
+          </button>
+        </form>
+      </div>
+<!-- INSTRUCTOR ADMIN LOGIN FORM -->
+      <div id="admin-auth-pane" style="display:none;">
+        <div class="eyebrow" style="color:var(--accent-gold);">Owner & Instructor Access</div>
+        <h1>Instructor Console</h1>
+        <p>Sign in to create student logins, issue passwords, and activate accounts after payment.</p>
+
+        <form id="admin-login-form" novalidate>
+          <label for="adm-username">Admin Username</label>
+          <input id="adm-username" required placeholder="Admin username" autocomplete="username" />
+
+          <label for="adm-password">Admin Password</label>
+          <input id="adm-password" type="password" placeholder="Enter admin password" required autocomplete="current-password" />
+
+          <div class="auth-error" id="adm-auth-error" role="alert"></div>
+
+          <button class="btn gold" type="submit" style="width:100%; margin-top:16px;">
+            Open Instructor Console →
+          </button>
+        </form>
+      </div>
+      <div class="portal-switch-link" id="portal-switch-link"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       2. INSTRUCTOR / ADMIN CONSOLE (PORTAL #2)
+       ======================================================================== -->
+  <div class="admin-console" id="admin-console">
+    <header class="admin-topbar">
+      <div class="wrap admin-topbar-inner">
+        <div class="admin-brand">
+          <div class="admin-badge">⚡</div>
+          <div>
+            <div>RoboLearn <span style="color:var(--accent-gold);">Instructor Console</span></div>
+            <div style="font-size:0.76rem; font-weight:500; color:var(--text-secondary);">Create student logins and unlock lessons after payment</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <span class="pill green" id="admin-sync-badge">● Cloud Connected</span>
+          <button class="btn secondary small" type="button" onclick="openAdminSettings()">⚙ Admin Password</button>
+          <button class="btn danger small" type="button" onclick="exitAdminConsole()">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <!-- 3 simple steps -->
+      <div class="how-strip gold" style="margin-top:22px;">
+        <div class="how-step"><div class="how-num">1</div><div><strong>Add a student</strong><span>Type the name on the left. The login is made for you.</span></div></div>
+        <div class="how-step"><div class="how-num">2</div><div><strong>Send the login</strong><span>Click Copy Login Message and paste it in WhatsApp or SMS.</span></div></div>
+        <div class="how-step"><div class="how-num">3</div><div><strong>Unlock after payment</strong><span>Click Mark as Paid to open all 7 projects.</span></div></div>
+      </div>
+
+      <!-- Admin KPI Summary -->
+      <div class="stats" style="margin-top:24px;">
+        <div class="stat">
+          <strong id="adm-stat-total">0</strong>
+          <span>Students</span>
+        </div>
+        <div class="stat">
+          <strong id="adm-stat-active" style="color:var(--accent-green);">0</strong>
+          <span>Paid (unlocked)</span>
+        </div>
+        <div class="stat">
+          <strong id="adm-stat-pending" style="color:var(--accent-gold);">0</strong>
+          <span>Waiting for payment</span>
+        </div>
+        <div class="stat">
+          <strong id="adm-stat-lessons" style="color:var(--accent-cyan);">0</strong>
+          <span>Projects finished</span>
+        </div>
+      </div>
+
+      <div class="admin-grid-main">
+        <!-- LEFT COLUMN: CREATE STUDENT ACCOUNT & ISSUE CREDENTIALS -->
+        <div class="panel" style="border-color: rgba(247, 195, 95, 0.3);">
+          <div class="eyebrow" style="color:var(--accent-gold);">Step 1</div>
+          <h2 style="margin:4px 0 8px; font-size:1.32rem;">Add a Student</h2>
+          <p class="muted" style="margin:0 0 16px; font-size:0.86rem;">Type the student name. The username and password are filled in for you. Then click the gold button.</p>
+
+          <form id="create-student-form">
+            <div class="form-group">
+              <label for="new-stu-name">Student name</label>
+              <input id="new-stu-name" class="field" style="width:100%;" placeholder="e.g. Kavindu Perera" required />
+            </div>
+
+            <div class="form-group">
+              <label for="new-stu-user">Username</label>
+              <div class="input-with-btn">
+                <input id="new-stu-user" class="field" placeholder="e.g. kavindu_01" required />
+                <button class="btn secondary small" type="button" id="gen-user-btn" title="Auto-fill username from name">Auto</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="new-stu-pass">Password</label>
+              <div class="input-with-btn">
+                <input id="new-stu-pass" type="password" class="field" placeholder="e.g. Robo#4821" required />
+                <button class="btn secondary small" type="button" id="gen-pass-btn">🎲 Generate</button>
+              </div>
+            </div>
+
+            <div class="form-group" style="display:none;">
+              <label for="new-stu-plan">Enrolled Track Access</label>
+              <select id="new-stu-plan" class="field" style="width:100%;">
+                <option value="HTML Projects Course">HTML Projects Course</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="new-stu-status">Has the student paid?</label>
+              <select id="new-stu-status" class="field" style="width:100%;">
+                <option value="pending">⏳ Not paid yet (can try Lesson 1 only)</option>
+                <option value="active">✅ Paid (all 7 projects open)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="new-stu-notes">Note (optional)</label>
+              <input id="new-stu-notes" class="field" style="width:100%;" placeholder="e.g. WhatsApp +94 77... / Bank transfer" />
+            </div>
+
+            <button class="btn gold" type="submit" style="width:100%; margin-top:6px;">
+              + Add Student &amp; Copy Login Message
+            </button>
+          </form>
+        </div>
+
+        <!-- RIGHT COLUMN: STUDENT ROSTER & PAYMENT ACTIVATION TABLE -->
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+            <div>
+              <div class="eyebrow">Steps 2 and 3</div>
+              <h2 style="margin:4px 0 0; font-size:1.32rem;">Your Students</h2>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="admin-search" class="field" style="min-width:190px; padding:8px 12px; min-height:38px;" placeholder="Search by name..." />
+              <select id="admin-status-filter" class="field" style="padding:8px 12px; min-height:38px;">
+                <option value="all">Everyone</option>
+                <option value="pending">⏳ Not paid yet</option>
+                <option value="active">✅ Paid</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Password</th>
+                  <th>Status</th>
+                  <th>Projects done</th>
+                  <th>What to do</th>
+                </tr>
+              </thead>
+              <tbody id="admin-students-tbody">
+                <tr>
+                  <td colspan="5" style="text-align:center; padding:28px;" class="muted">Loading student roster...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="notice info" style="margin-top:16px;">
+            <strong>How to unlock a student:</strong> when they pay, click <strong>✅ Mark as Paid</strong>. Their projects open right away. To send a login, click <strong>📋 Copy Login Message</strong> and paste it into WhatsApp or SMS.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       3. MODALS (EDIT STUDENT CREDENTIALS, ADMIN SETTINGS, PARENT MODE)
+       ======================================================================== -->
+  <!-- Edit Student Modal -->
+  <div class="modal-backdrop" id="edit-student-modal">
+    <div class="modal">
+      <div class="eyebrow" style="color:var(--accent-gold);">Edit Enrollment</div>
+      <h2>Update Student Account</h2>
+      <p class="muted" id="edit-stu-subtitle">Modify password, track, or payment activation.</p>
+
+      <input type="hidden" id="edit-stu-username" />
+      <div class="form-group">
+        <label for="edit-stu-name">Full Name</label>
+        <input id="edit-stu-name" class="field" style="width:100%;" />
+      </div>
+      <div class="form-group">
+        <label for="edit-stu-pass">Password</label>
+        <div class="input-with-btn">
+          <input id="edit-stu-pass" type="password" class="field" />
+          <button class="btn secondary small" type="button" onclick="document.getElementById('edit-stu-pass').value = generateRandomPassword()">🎲 New</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="edit-stu-status">Has the student paid?</label>
+        <select id="edit-stu-status" class="field" style="width:100%;">
+          <option value="pending">⏳ Not paid yet</option>
+          <option value="active">✅ Paid (full access)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="edit-stu-notes">Notes</label>
+        <input id="edit-stu-notes" class="field" style="width:100%;" />
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn secondary" type="button" onclick="closeModal('edit-student-modal')">Cancel</button>
+        <button class="btn gold" type="button" id="save-edit-student-btn">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div class="modal-backdrop" id="confirm-delete-modal">
+    <div class="modal">
+      <div class="eyebrow" style="color:var(--accent-rose);">Are you sure?</div>
+      <h2>Remove this student?</h2>
+      <p class="muted" id="confirm-delete-text">This cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn secondary" type="button" onclick="closeModal('confirm-delete-modal')">No, keep</button>
+        <button class="btn danger" type="button" id="confirm-delete-btn">Yes, remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Settings Modal -->
+  <div class="modal-backdrop" id="admin-settings-modal">
+    <div class="modal">
+      <div class="eyebrow" style="color:var(--accent-gold);">Security Settings</div>
+      <h2>Change Instructor Password</h2>
+      <p class="muted">Update the password used to access the RoboLearn Instructor Console.</p>
+      <div class="form-group">
+        <label for="new-admin-pass">New Admin Password (min 6 characters)</label>
+        <input id="new-admin-pass" type="password" class="field" style="width:100%;" placeholder="Enter new admin password" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn secondary" type="button" onclick="closeModal('admin-settings-modal')">Cancel</button>
+        <button class="btn gold" type="button" id="save-admin-pass-btn">Update Password</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       4. STUDENT ACADEMY PORTAL (PORTAL #1)
+       ======================================================================== -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Student Navigation">
+    <div class="sidebrand">
+      <div class="sidebrand-logo">R</div>
+      Robo<span>Learn</span> ✨
+    </div>
+
+    <div class="sidegroup">
+      <h4>My Learning</h4>
+      <button class="sideitem active" data-page="home"><span class="si">▦</span> Dashboard</button>
+      <button class="sideitem" data-page="courses"><span class="si">▣</span> My Projects (7)</button>
+      <button class="sideitem" data-page="resources"><span class="si">▤</span> HTML Cheat Sheet</button>
+    </div>
+
+    <div class="sidegroup">
+      <h4>Jump to a Project</h4>
+      <div id="sidebar-projects"></div>
+    </div>
+
+    <div class="sidegroup">
+      <h4>Account</h4>
+      <button class="sideitem" data-page="about"><span class="si">⚙</span> About & Help</button>
+      <button class="sideitem" id="switch-account"><span class="si">⇄</span> Sign Out</button>
+    </div>
+
+    <div class="sidebar-footer">
+      <span class="status-dot" id="sidebar-sync-label">Cloud Synced</span>
+      <span>v4.0</span>
+    </div>
+  </aside>
+
+  <header class="appbar wrap">
+    <div class="appbar-left">
+      <button class="mobile-side-toggle" id="side-toggle" aria-label="Open menu">☰</button>
+      <div>
+        <h1 id="dashboard-title">RoboLearn Academy</h1>
+        <p class="appbar-sub">Learn HTML by building 7 small projects</p>
+      </div>
+    </div>
+
+    <div class="appbar-right">
+      <span class="pill green" id="header-enrollment-pill">✅ Active Enrollment</span>
+
+      <div class="account-menu-wrap">
+        <button class="btn secondary small" type="button" id="account-chip" aria-expanded="false">
+          Student ▾
+        </button>
+        <div class="account-dropdown" id="account-dropdown" role="menu">
+          <div class="dropdown-header">
+            <strong id="dd-name">Student</strong>
+            <span id="dd-handle">@student</span>
+          </div>
+          <button class="dropdown-item" type="button" onclick="showPage('home'); closeAccountMenu();">▦ Dashboard</button>
+          <button class="dropdown-item" type="button" onclick="openAdminFromStudent()">🔐 Instructor Console</button>
+          <button class="dropdown-item danger" type="button" id="dd-logout">⇄ Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ======================= PAGE 1: DASHBOARD ======================= -->
+    <section class="page active" id="home">
+      <div class="pending-banner" id="pending-banner">
+        <div>
+          <div class="eyebrow" style="color:var(--accent-gold);">⏳ Your account is waiting to be unlocked</div>
+          <h3 style="margin:4px 0; font-size:1.15rem;">You can try Project 1 for free</h3>
+          <p class="muted" style="margin:0;">After your payment is confirmed, your instructor will unlock all 7 projects. Tap the button to check.</p>
+        </div>
+        <button class="btn gold small" type="button" onclick="refreshStudentAccount()">🔄 Check again</button>
+      </div>
+
+      <div class="welcome-strip">
+        <div>
+          <div class="eyebrow">Welcome</div>
+          <h2>Build real web pages, <span>step by step.</span></h2>
+          <p>Each project teaches one small idea, then gives you a page to build. If something is wrong, we show you exactly how to fix it.</p>
+          <div class="welcome-actions">
+            <button class="btn small" type="button" onclick="continueLearning()">▶ Continue My Projects</button>
+            <button class="btn secondary small" type="button" onclick="showPage('resources')">HTML Cheat Sheet</button>
+          </div>
+        </div>
+        <div class="welcome-mark" aria-hidden="true">✦</div>
+      </div>
+
+      <div class="how-strip">
+        <div class="how-step"><div class="how-num">1</div><div><strong>Learn</strong><span>Read a short, simple explanation.</span></div></div>
+        <div class="how-step"><div class="how-num">2</div><div><strong>Build</strong><span>Type your own page in the editor and watch it appear.</span></div></div>
+        <div class="how-step"><div class="how-num">3</div><div><strong>Check</strong><span>Press Check. If it is wrong, we teach you the right way.</span></div></div>
+      </div>
+
+      <div class="dashboard-profile" id="profile-card">
+        <div class="avatar" aria-hidden="true">🤖</div>
+        <div class="profile-info">
+          <h2 id="profile-display">Welcome, Student!</h2>
+          <p id="profile-handle">@student · RoboLearn Academy</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="leveltag" id="profile-level-badge">🌱 Level 1 · Beginner</span>
+            <span class="pill" id="profile-plan-badge">HTML Projects</span>
+          </div>
+        </div>
+        <div class="profile-meta">
+          <div>
+            <small>MY POINTS</small>
+            <b id="profile-xp" style="color:var(--accent-cyan)">0 points</b>
+          </div>
+          <div>
+            <small>ACCOUNT</small>
+            <b id="profile-status-text" style="color:var(--accent-green)">Paid</b>
+          </div>
+          <div>
+            <small>USERNAME</small>
+            <b id="profile-username">@student</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-panels">
+        <div class="metric-panel">
+          <div class="metric-title">
+            <span>🏅 My Points</span>
+            <span class="pill gold" id="xp-pill">0 points</span>
+          </div>
+          <div class="metric-grid">
+            <div class="metric"><span>Total<br>points</span><strong id="points-xp">0</strong></div>
+            <div class="metric"><span>Projects<br>done</span><strong id="points-lessons">0/7</strong></div>
+            <div class="metric"><span>My<br>level</span><strong id="level-num">1</strong></div>
+          </div>
+          <p class="panel-note" id="rank-status-note">✨ Finish a project to earn 50 points.</p>
+        </div>
+
+        <div class="metric-panel progress-panel">
+          <div class="metric-title">
+            <span>◎ My Progress</span>
+            <span class="pill green" id="overall-pct-pill">0% Complete</span>
+          </div>
+          <div class="progress-bar-wrap" style="height:12px;">
+            <div class="progress-bar-fill" id="dash-progress-bar" style="width:0%"></div>
+          </div>
+          <div class="metric-grid" style="margin-top:12px;">
+            <div class="metric"><span>Projects<br>finished</span><strong id="prog-done">0</strong></div>
+            <div class="metric"><span>Projects<br>left</span><strong id="prog-left">7</strong></div>
+            <div class="metric"><span>Points to<br>next level</span><strong id="xp-next">100</strong></div>
+          </div>
+          <p class="panel-note" id="progress-status-note">🚀 Start with Project 1.</p>
+        </div>
+      </div>
+
+      <div class="sectionhead">
+        <div>
+          <div class="eyebrow">Start here</div>
+          <h2>Your 7 HTML Projects</h2>
+        </div>
+        <span class="muted">Do them in order. Each one builds on the last.</span>
+      </div>
+      <div class="grid" id="subject-grid"></div>
+    </section>
+
+    <!-- ======================= PAGE 2: PROJECTS ======================= -->
+    <section class="page" id="courses">
+      <div class="eyebrow">Projects</div>
+      <h1 style="margin:4px 0 6px; font-size:1.85rem; letter-spacing:-0.8px;">My Projects</h1>
+      <p class="muted" style="margin:0 0 18px;">Learn the idea, build the page, then press Check. If you get stuck, we explain what to change.</p>
+
+      <div class="course-layout">
+        <aside class="panel lesson-sidebar">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+            <span style="font-size:1.4rem;">🌐</span>
+            <div>
+              <h3>HTML Projects</h3>
+              <span class="muted" style="font-size:0.78rem;" id="sidebar-course-sub">0 of 7 finished</span>
+            </div>
+          </div>
+
+          <div class="lesson-list" id="lesson-list"></div>
+
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="lesson-progress-bar" style="width: 0%"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span id="course-progress" class="pill">0 of 7 finished</span>
+            <span class="muted" style="font-size:0.78rem;">+50 points each</span>
+          </div>
+        </aside>
+
+        <article class="panel lesson-content" id="lesson-content" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <!-- ======================= PAGE 3: CHEAT SHEET ======================= -->
+    <section class="page" id="resources">
+      <div class="eyebrow">Quick Reminder</div>
+      <h1 style="margin:4px 0 6px; font-size:1.85rem; letter-spacing:-0.8px;">HTML Cheat Sheet</h1>
+      <p class="muted" style="margin:0;">A one-page reminder of every tag you use in the projects. You can print it or save it as a PDF.</p>
+
+      <div class="sectionhead" id="sheet-viewer-anchor">
+        <div>
+          <div class="eyebrow">RoboLearn Academy · RL-HTML-001</div>
+          <h2>HTML Tags You Know</h2>
+        </div>
+        <button class="btn small no-print" type="button" onclick="window.print()">🖨️ Print / Save as PDF</button>
+      </div>
+
+      <article class="panel" id="print-sheet"></article>
+    </section>
+
+    <!-- ======================= PAGE 4: ABOUT & HELP ======================= -->
+    <section class="page" id="about">
+      <div class="eyebrow">Help</div>
+      <h1 style="margin:4px 0 6px; font-size:1.85rem; letter-spacing:-0.8px;">About RoboLearn Academy</h1>
+      <p class="muted" style="margin:0 0 22px;">Learn simple HTML by building real pages.</p>
+
+      <div class="grid" style="margin-bottom: 24px;">
+        <div class="card">
+          <div class="iconbox">🛠️</div>
+          <h3>7 Small Projects</h3>
+          <p>From your first page to a mini website. Each project adds one new idea.</p>
+        </div>
+        <div class="card">
+          <div class="iconbox">✅</div>
+          <h3>We Check Your Work</h3>
+          <p>Press Check and we look at your code. If something is wrong, we explain how to fix it and can show you the correct answer.</p>
+        </div>
+        <div class="card">
+          <div class="iconbox">☁️</div>
+          <h3>Saved For You</h3>
+          <p>Your code and progress are saved, so you can carry on later from any device.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="eyebrow">Frequently Asked Questions</div>
+        <h2 style="margin:4px 0 12px; font-size:1.3rem;">Student & Parent Help</h2>
+        <div id="faq-accordion">
+          <div class="faq-item open">
+            <button class="faq-q" type="button">How do I start? <span>+</span></button>
+            <div class="faq-a">1) Sign in with the username and password from your instructor. 2) Tap <strong>Continue My Projects</strong>. 3) Read the lesson, type your page in the editor, then press <strong>Check my project</strong>.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">What if my project is wrong? <span>+</span></button>
+            <div class="faq-a">That is normal! We tell you exactly what is missing and how to do it correctly. Fix it and press Check again. After a wrong try you can also press <strong>Show me the correct answer</strong>.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">Why are Projects 2 to 7 locked? <span>+</span></button>
+            <div class="faq-a">New accounts can try Project 1 for free. When your payment is received, your instructor unlocks all 7 projects.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">How do I earn points? <span>+</span></button>
+            <div class="faq-a">You earn <strong>50 points</strong> each time you finish a project (when every item on the checklist is correct).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div><strong style="color:var(--text-primary)">RoboLearn Academy</strong> · Learn. Build. Code. Create.</div>
+      <div>© <span id="year"></span> RoboLearn Academy</div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /*DATA-START*/
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const codeBlock = (file, src, copy = true) => `<div class="code-wrap"><div class="code-header"><span>${file}</span>${copy ? '<button class="btn small ghost" type="button" onclick="copyCodeBlock(this)">Copy</button>' : ''}</div><pre class="code">${esc(src)}</pre></div>`;
+    const ex = src => `<pre class="code mini">${esc(src)}</pre>`;
+    const goal = text => `<div class="goal-box"><strong>🎯 In this project you will learn:</strong> ${text}</div>`;
+    const words = list => `<div class="words-box"><strong>📖 New words</strong><ul>${list.map(([w, m]) => `<li><code>${esc(w)}</code> — ${m}</li>`).join('')}</ul></div>`;
+    const tip = text => `<div class="tip-box">💡 <strong>Tip:</strong> ${text}</div>`;
+
+    const hasText = el => !!el && el.textContent.trim().length > 0;
+    const all = (d, sel) => Array.from(d.querySelectorAll(sel));
+    const textCount = (d, sel) => all(d, sel).filter(hasText).length;
+    const SKELETON = `<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Page</title>
+  </head>
+  <body>
+
+  </body>
+</html>`;
+
+    /* ---------- Tag problem finder: explains mistakes in plain words ---------- */
+    const VOID_TAGS = new Set(['img', 'input', 'br', 'hr', 'meta', 'link', 'area', 'base', 'col', 'embed', 'source', 'track', 'wbr']);
+    const KNOWN_TAGS = new Set(['html', 'head', 'body', 'title', 'meta', 'link', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'a', 'img', 'ul', 'ol', 'li', 'table', 'tr', 'th', 'td', 'thead', 'tbody', 'tfoot', 'caption', 'form', 'label', 'input', 'textarea', 'button', 'select', 'option', 'strong', 'em', 'b', 'i', 'u', 'br', 'hr', 'div', 'span', 'style', 'header', 'footer', 'nav', 'main', 'section', 'article', 'small', 'mark', 'sub', 'sup', 'blockquote', 'pre', 'code']);
+
+    function editDistance(a, b) {
+      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+      }
+      return dp[a.length][b.length];
+    }
+
+    function validateStructure(src) {
+      const problems = [];
+      const seen = new Set();
+      const add = (msg, fix) => { if (!seen.has(msg)) { seen.add(msg); problems.push({ msg, fix }); } };
+      const clean = src.replace(/<!--[\s\S]*?-->/g, '').replace(/<!doctype[^>]*>/ig, '');
+      const stack = [];
+      const re = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)([^>]*)>/g;
+      let m;
+      while ((m = re.exec(clean))) {
+        const closing = m[1] === '/';
+        const name = m[2].toLowerCase();
+        const attrs = m[3];
+        if (!KNOWN_TAGS.has(name)) {
+          let best = null, bestD = 3;
+          KNOWN_TAGS.forEach(k => { const dist = editDistance(name, k); if (dist < bestD) { bestD = dist; best = k; } });
+          add(`I do not know a tag called <${name}>.`, `Check the spelling. ${best ? `Did you mean <code>&lt;${best}&gt;</code>?` : 'Look at the lesson for the tag you need.'} Tags are written with letters and numbers only, like <code>&lt;h1&gt;</code>.`);
+          continue;
+        }
+        if (!closing) {
+          if ((attrs.match(/"/g) || []).length % 2 === 1) {
+            add(`A quote mark is missing in the <${name}> tag.`, `Values need a quote at the start AND at the end. Correct:${ex('<a href="https://example.com">Link</a>')}`);
+          } else {
+            const noQuoted = attrs.replace(/"[^"]*"/g, '""');
+            if (/=\s*(?!["'])[^\s>\/]/.test(noQuoted)) {
+              add(`A value in the <${name}> tag is missing its quotes.`, `Put the value inside double quotes. Wrong: <code>href=https://example.com</code>. Correct:${ex('<a href="https://example.com">Link</a>')}`);
+            }
+          }
+          if (!VOID_TAGS.has(name) && !/\/\s*$/.test(attrs)) stack.push(name);
+        } else {
+          if (VOID_TAGS.has(name)) continue;
+          if (stack[stack.length - 1] === name) {
+            stack.pop();
+          } else if (stack.includes(name)) {
+            while (stack.length && stack[stack.length - 1] !== name) {
+              const u = stack.pop();
+              add(`You opened <${u}> but did not close it before </${name}>.`, `Every opening tag needs a closing tag with a slash. Add <code>&lt;/${u}&gt;</code> where the ${u} should end:${ex(`<${u}>…</${u}>`)}`);
+            }
+            stack.pop();
+          } else {
+            add(`There is a closing </${name}> tag with no matching <${name}>.`, `Either add the opening <code>&lt;${name}&gt;</code> tag earlier, or delete this closing tag. Tags always come in pairs:${ex(`<${name}>…</${name}>`)}`);
+          }
+        }
+      }
+      stack.forEach(n => add(`You opened <${n}> but never closed it.`, `Every opening tag needs a closing tag with a slash. Add <code>&lt;/${n}&gt;</code> where the ${n} should end:${ex(`<${n}>…</${n}>`)}`));
+      return problems;
+    }
+
+    const LESSONS = [
+      /* ===================== PROJECT 1 ===================== */
+      {
+        title: '1. My First Web Page',
+        summary: 'Learn the page skeleton and build a page about your favourite animal.',
+        freeTrial: true,
+        learn: `${goal('what HTML is, and how every web page is built from the same skeleton.')}
+                <p><strong>HTML</strong> is the language of web pages. It uses <strong>tags</strong>, which are words inside angle brackets like <code>&lt;p&gt;</code>. Most tags come in a pair: an <em>opening</em> tag and a <em>closing</em> tag with a slash.</p>
+                ${words([['tag', 'a label that tells the browser what something is'], ['<head>', 'hidden settings, such as the tab title'], ['<body>', 'everything you can see on the page'], ['<h1>', 'the biggest heading'], ['<p>', 'a paragraph of text']])}
+                <p>Every page uses this same skeleton:</p>
+                ${codeBlock('skeleton.html', `<!DOCTYPE html>   <!-- says: this is a modern web page -->
+<html>            <!-- the whole page lives inside this -->
+  <head>          <!-- hidden settings -->
+    <title>My Page</title>   <!-- the name on the browser tab -->
+  </head>
+  <body>          <!-- everything you can SEE goes here -->
+    <h1>A big heading</h1>
+    <p>A paragraph of text.</p>
+  </body>
+</html>`)}`,
+        projectTitle: 'Project: My Favourite Animal',
+        brief: 'Build a small page about your favourite animal.',
+        tasks: [
+          'Start with the page skeleton (<code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code>, <code>&lt;body&gt;</code>).',
+          'Give the page a <code>&lt;title&gt;</code> inside the head.',
+          'Add one <code>&lt;h1&gt;</code> heading with the animal name.',
+          'Add two <code>&lt;p&gt;</code> paragraphs with facts about it.'
+        ],
+        starter: `<!-- Type your page here. Use the skeleton from the lesson. -->
+`,
+        checks: [
+          { label: 'The page starts with <!DOCTYPE html>', test: (d, s) => /<!doctype html>/i.test(s),
+            fix: `Every page must begin with this line. It tells the browser the page is modern HTML. Put it on the very first line:${ex('<!DOCTYPE html>')}` },
+          { label: 'The page has <html>, <head> and <body>', test: (d, s) => /<html[\s>]/i.test(s) && /<head[\s>]/i.test(s) && /<body[\s>]/i.test(s),
+            fix: `A page has three big parts: <code>&lt;html&gt;</code> holds everything, <code>&lt;head&gt;</code> holds hidden settings, and <code>&lt;body&gt;</code> holds what people see:${ex('<html>\n  <head> … </head>\n  <body> … </body>\n</html>')}` },
+          { label: 'There is a <title> with a name inside <head>', test: d => hasText(d.querySelector('head title')),
+            fix: `The title is the name shown on the browser tab. Put it inside the head, and write something between the tags:${ex('<head>\n  <title>My Favourite Animal</title>\n</head>')}` },
+          { label: 'There is an <h1> heading with text', test: d => hasText(d.body.querySelector('h1')),
+            fix: `Headings go inside the <code>&lt;body&gt;</code>. Write your animal name between the tags:${ex('<h1>The Elephant</h1>')}` },
+          { label: 'There are at least 2 <p> paragraphs with text', test: d => textCount(d.body, 'p') >= 2,
+            fix: `Each paragraph needs its own pair of <code>&lt;p&gt;</code> tags:${ex('<p>Elephants are the largest land animals.</p>\n<p>They use their trunks to drink water.</p>')}` }
+        ],
+        solution: `<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Favourite Animal</title>
+  </head>
+  <body>
+    <h1>The Elephant</h1>
+    <p>Elephants are the largest land animals.</p>
+    <p>They use their trunks to drink water.</p>
+  </body>
+</html>`,
+        notes: [
+          'The first line <code>&lt;!DOCTYPE html&gt;</code> tells the browser which kind of page this is.',
+          'The <code>&lt;head&gt;</code> holds the title. The <code>&lt;body&gt;</code> holds what visitors see.',
+          'Each <code>&lt;p&gt;</code> paragraph starts with <code>&lt;p&gt;</code> and ends with <code>&lt;/p&gt;</code>.'
+        ]
+      },
+
+      /* ===================== PROJECT 2 ===================== */
+      {
+        title: '2. About Me Page',
+        summary: 'Use headings, paragraphs, bold and italic text to introduce yourself.',
+        freeTrial: false,
+        learn: `${goal('how to organise text with headings and make words bold or slanted.')}
+                <p>A newspaper has a big headline, smaller section titles and paragraphs. HTML works the same way. Headings go from <code>&lt;h1&gt;</code> (biggest) to <code>&lt;h6&gt;</code> (smallest).</p>
+                ${words([['<h2>', 'a smaller heading for a section'], ['<strong>', 'makes words bold (important)'], ['<em>', 'makes words slanted (emphasis)']])}
+                ${codeBlock('text.html', `<h1>Mars Rover Log</h1>        <!-- main title (one per page) -->
+<h2>Day 14</h2>                <!-- section title -->
+<p>The rover found <strong>basalt rock</strong>.</p>  <!-- bold words -->
+<p>Next it will collect a <em>core sample</em>.</p>  <!-- slanted words -->`)}
+                ${tip('Use only one <code>&lt;h1&gt;</code> per page. Use <code>&lt;h2&gt;</code> for sections under it.')}`,
+        projectTitle: 'Project: About Me',
+        brief: 'Write a page that introduces you.',
+        tasks: [
+          'One <code>&lt;h1&gt;</code> with your name.',
+          'Two <code>&lt;h2&gt;</code> headings (for example “My Hobbies” and “My School”).',
+          'At least two <code>&lt;p&gt;</code> paragraphs with text.',
+          'Make one word <strong>bold</strong> using <code>&lt;strong&gt;</code> and one word <em>slanted</em> using <code>&lt;em&gt;</code>.'
+        ],
+        starter: `<!DOCTYPE html>
+<html>
+  <head>
+    <title>About Me</title>
+  </head>
+  <body>
+    <!-- 1. h1 with your name -->
+
+    <!-- 2. h2 heading, then a paragraph -->
+
+    <!-- 3. another h2 heading, then a paragraph -->
+
+  </body>
+</html>`,
+        checks: [
+          { label: 'There is one <h1> with your name', test: d => all(d.body, 'h1').filter(hasText).length === 1,
+            fix: `Use exactly one main heading with your name:${ex('<h1>Kavindu Perera</h1>')}` },
+          { label: 'There are at least 2 <h2> headings with text', test: d => textCount(d.body, 'h2') >= 2,
+            fix: `Each section gets its own smaller heading:${ex('<h2>My Hobbies</h2>\n<h2>My School</h2>')}` },
+          { label: 'There are at least 2 <p> paragraphs with text', test: d => textCount(d.body, 'p') >= 2,
+            fix: `Write a paragraph under each heading:${ex('<h2>My Hobbies</h2>\n<p>I love drawing and football.</p>')}` },
+          { label: 'A word is bold with <strong>', test: d => textCount(d.body, 'strong') >= 1,
+            fix: `Wrap the word you want bold. The tags go around it:${ex('<p>I love <strong>football</strong>.</p>')}` },
+          { label: 'A word is slanted with <em>', test: d => textCount(d.body, 'em') >= 1,
+            fix: `Wrap the word you want slanted:${ex('<p>My favourite colour is <em>blue</em>.</p>')}` }
+        ],
+        solution: `<!DOCTYPE html>
+<html>
+  <head>
+    <title>About Me</title>
+  </head>
+  <body>
+    <h1>Kavindu Perera</h1>
+
+    <h2>My Hobbies</h2>
+    <p>I love <strong>football</strong> and drawing.</p>
+
+    <h2>My School</h2>
+    <p>My favourite subject is <em>science</em>.</p>
+  </body>
+</html>`,
+        notes: [
+          '<code>&lt;h1&gt;</code> is the main title. <code>&lt;h2&gt;</code> starts each section.',
+          '<code>&lt;strong&gt;</code> and <code>&lt;em&gt;</code> go <em>inside</em> a paragraph, around the words you want to change.'
+        ]
+      },
+
+      /* ===================== PROJECT 3 ===================== */
+      {
+        title: '3. My Favourite Things (Lists)',
+        summary: 'Make a bullet list and a numbered list.',
+        freeTrial: false,
+        learn: `${goal('how to show items in a bullet list and in a numbered list.')}
+                <p>Lists are everywhere: shopping lists, top-10 charts, steps in a recipe. HTML has two kinds. Each item inside a list is wrapped in <code>&lt;li&gt;</code> (list item).</p>
+                ${words([['<ul>', 'unordered list: shows bullet points'], ['<ol>', 'ordered list: shows numbers 1, 2, 3'], ['<li>', 'one item inside a list']])}
+                ${codeBlock('lists.html', `<ul>                <!-- bullet list starts -->
+  <li>Apples</li>    <!-- item 1 -->
+  <li>Bananas</li>   <!-- item 2 -->
+</ul>                <!-- bullet list ends -->
+
+<ol>                 <!-- numbered list starts -->
+  <li>Wake up</li>
+  <li>Brush teeth</li>
+</ol>`)}
+                ${tip('<code>&lt;li&gt;</code> always lives <strong>inside</strong> a <code>&lt;ul&gt;</code> or <code>&lt;ol&gt;</code>, never on its own.')}`,
+        projectTitle: 'Project: My Favourite Things',
+        brief: 'Make a page with two lists.',
+        tasks: [
+          'An <code>&lt;h2&gt;</code> heading, then a bullet list (<code>&lt;ul&gt;</code>) of 3 favourite foods.',
+          'Another <code>&lt;h2&gt;</code> heading, then a numbered list (<code>&lt;ol&gt;</code>) of 3 steps to make a sandwich.',
+          'Every list item must use <code>&lt;li&gt;</code> and have text.'
+        ],
+        starter: `<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Favourite Things</title>
+  </head>
+  <body>
+    <h1>My Favourite Things</h1>
+
+    <!-- 1. h2 then a bullet list (ul) with 3 li -->
+
+    <!-- 2. h2 then a numbered list (ol) with 3 li -->
+
+  </body>
+</html>`,
+        checks: [
+          { label: 'There are at least 2 <h2> headings', test: d => textCount(d.body, 'h2') >= 2,
+            fix: `Put a heading above each list so people know what it is:${ex('<h2>My Favourite Foods</h2>')}` },
+          { label: 'There is a bullet list <ul> with at least 3 items', test: d => all(d.body, 'ul').some(u => all(u, 'li').filter(hasText).length >= 3),
+            fix: `A bullet list needs <code>&lt;ul&gt;</code> around 3 or more <code>&lt;li&gt;</code> items:${ex('<ul>\n  <li>Pizza</li>\n  <li>Rice</li>\n  <li>Mango</li>\n</ul>')}` },
+          { label: 'There is a numbered list <ol> with at least 3 items', test: d => all(d.body, 'ol').some(u => all(u, 'li').filter(hasText).length >= 3),
+            fix: `A numbered list uses <code>&lt;ol&gt;</code> instead of <code>&lt;ul&gt;</code>:${ex('<ol>\n  <li>Take two slices of bread</li>\n  <li>Add butter</li>\n  <li>Put them together</li>\n</ol>')}` },
+          { label: 'Every <li> is inside a <ul> or <ol>', test: d => all(d.body, 'li').length > 0 && all(d.body, 'li').every(li => li.parentElement && /^(UL|OL)$/.test(li.parentElement.tagName)),
+            fix: `An <code>&lt;li&gt;</code> must sit inside a list. Put <code>&lt;ul&gt;</code> or <code>&lt;ol&gt;</code> around your items:${ex('<ul>\n  <li>Item</li>\n</ul>')}` }
+        ],
+        solution: `<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Favourite Things</title>
+  </head>
+  <body>
+    <h1>My Favourite Things</h1>
+
+    <h2>My Favourite Foods</h2>
+    <ul>
+      <li>Pizza</li>
+      <li>Rice and curry</li>
+      <li>Mango</li>
+    </ul>
+
+    <h2>How to Make a Sandwich</h2>
+    <ol>
+      <li>Take two slices of bread</li>
+      <li>Add butter</li>
+      <li>Put the slices together</li>
+    </ol>
+  </body>
+</html>`,
+        notes: [
+          '<code>&lt;ul&gt;</code> gives bullets and <code>&lt;ol&gt;</code> gives numbers. The items inside are the same: <code>&lt;li&gt;</code>.',
+          'Always close the list (<code>&lt;/ul&gt;</code> or <code>&lt;/ol&gt;</code>) after the last item.'
+        ]
+      },
+
+      /* ===================== PROJECT 4 ===================== */
+      {
+        title: '4. Links & Pictures',
+        summary: 'Add a clickable link and a picture with a description.',
+        freeTrial: false,
+        learn: `${goal('how to link to other pages and show pictures.')}
+                <p>Some tags need extra information. We write it inside the opening tag as an <strong>attribute</strong>: a name, an equals sign, and a value in quotes.</p>
+                ${words([['<a href="...">', 'a link. The href says where it goes'], ['<img src="...">', 'a picture. The src says where the picture is'], ['alt', 'a short description of the picture (for people who cannot see it)'], ['target="_blank"', 'opens the link in a new tab']])}
+                ${codeBlock('links.html', `<a href="https://www.wikipedia.org" target="_blank">Visit Wikipedia</a>
+
+<img src="https://placehold.co/300x200" alt="A grey sample picture">
+<!-- img has no closing tag -->`)}
+                ${tip('The <code>&lt;img&gt;</code> tag does not need a closing tag. It is complete on its own.')}`,
+        projectTitle: 'Project: My Favourite Website',
+        brief: 'Make a page with a picture and a link to a website you like.',
+        tasks: [
+          'An <code>&lt;h1&gt;</code> heading.',
+          'A link <code>&lt;a&gt;</code> whose <code>href</code> starts with <code>https://</code> and has clickable text.',
+          'Make the link open in a new tab with <code>target="_blank"</code>.',
+          'A picture <code>&lt;img&gt;</code> with both <code>src</code> and a useful <code>alt</code> description.'
+        ],
+        starter: `<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Favourite Website</title>
+  </head>
+  <body>
+    <h1>My Favourite Website</h1>
+
+    <!-- 1. a link (a) that opens in a new tab -->
+
+    <!-- 2. a picture (img) with src and alt -->
+
+  </body>
+</html>`,
+        checks: [
+          { label: 'There is an <h1> heading', test: d => hasText(d.body.querySelector('h1')),
+            fix: `Add a main heading in the body:${ex('<h1>My Favourite Website</h1>')}` },
+          { label: 'There is a link whose href starts with https:// and has text', test: d => all(d.body, 'a').some(a => /^https?:\/\//i.test(a.getAttribute('href') || '') && hasText(a)),
+            fix: `A link needs an <code>href</code> with the full web address, and text people can click:${ex('<a href="https://www.wikipedia.org">Visit Wikipedia</a>')}` },
+          { label: 'The link opens in a new tab (target="_blank")', test: d => all(d.body, 'a').some(a => a.getAttribute('target') === '_blank'),
+            fix: `Add <code>target="_blank"</code> inside the opening tag of the link:${ex('<a href="https://www.wikipedia.org" target="_blank">Visit Wikipedia</a>')}` },
+          { label: 'There is an <img> with a src', test: d => all(d.body, 'img').some(i => (i.getAttribute('src') || '').trim().length > 0),
+            fix: `A picture needs a <code>src</code> that says where the picture is:${ex('<img src="https://placehold.co/300x200" alt="A grey sample picture">')}` },
+          { label: 'The <img> has an alt description (at least 3 letters)', test: d => all(d.body, 'img').some(i => (i.getAttribute('alt') || '').trim().length >= 3),
+            fix: `The <code>alt</code> text describes the picture for people who cannot see it. Write a short description:${ex('<img src="https://placehold.co/300x200" alt="A grey sample picture">')}` }
+        ],
+        solution: `<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Favourite Website</title>
+  </head>
+  <body>
+    <h1>My Favourite Website</h1>
+
+    <p>
+      <a href="https://www.wikipedia.org" target="_blank">Visit Wikipedia</a>
+    </p>
+
+    <img src="https://placehold.co/300x200" alt="A grey sample picture">
+  </body>
+</html>`,
+        notes: [
+          'The link text goes <em>between</em> <code>&lt;a&gt;</code> and <code>&lt;/a&gt;</code>. The address goes in <code>href</code>.',
+          'The picture uses <code>src</code> for where it is and <code>alt</code> to describe it. There is no closing tag.'
+        ]
+      },
+
+      /* ===================== PROJECT 5 ===================== */
+      {
+        title: '5. My Timetable (Tables)',
+        summary: 'Show information in rows and columns.',
+        freeTrial: false,
+        learn: `${goal('how to organise information in a table with rows and columns.')}
+                <p>A <strong>table</strong> is like a spreadsheet. It is built from rows, and each row holds cells.</p>
+                ${words([['<table>', 'the whole table'], ['<tr>', 'one row (table row)'], ['<th>', 'a heading cell (the labels at the top)'], ['<td>', 'a normal cell (table data)'], ['border="1"', 'draws lines so you can see the table']])}
+                ${codeBlock('table.html', `<table border="1">
+  <tr>                 <!-- row 1: labels -->
+    <th>Day</th>
+    <th>Subject</th>
+  </tr>
+  <tr>                 <!-- row 2 -->
+    <td>Monday</td>
+    <td>Maths</td>
+  </tr>
+</table>`)}
+                ${tip('Every row should have the <strong>same number of cells</strong> so the table lines up.')}`,
+        projectTitle: 'Project: My Timetable',
+        brief: 'Build a small school timetable.',
+        tasks: [
+          'A <code>&lt;table border="1"&gt;</code>.',
+          'A first row with 2 heading cells (<code>&lt;th&gt;</code>): “Day” and “Subject”.',
+          'At least 2 more rows (<code>&lt;tr&gt;</code>) with 2 cells (<code>&lt;td&gt;</code>) each.',
+          'No empty cells.'
+        ],
+        starter: `<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Timetable</title>
+  </head>
+  <body>
+    <h1>My Timetable</h1>
+
+    <!-- build your table here -->
+
+  </body>
+</html>`,
+        checks: [
+          { label: 'There is a <table> with border="1"', test: d => all(d.body, 'table').some(t => t.hasAttribute('border')),
+            fix: `Add a table, and put <code>border="1"</code> in the opening tag so the lines show:${ex('<table border="1">\n  …\n</table>')}` },
+          { label: 'The first row has at least 2 <th> heading cells', test: d => all(d.body, 'tr').length > 0 && all(all(d.body, 'tr')[0], 'th').length >= 2,
+            fix: `The first row holds the labels. Use <code>&lt;th&gt;</code> for them:${ex('<tr>\n  <th>Day</th>\n  <th>Subject</th>\n</tr>')}` },
+          { label: 'There are at least 3 rows in total', test: d => all(d.body, 'tr').length >= 3,
+            fix: `Each row needs its own <code>&lt;tr&gt;</code> … <code>&lt;/tr&gt;</code>. Add more rows:${ex('<tr>\n  <td>Monday</td>\n  <td>Maths</td>\n</tr>\n<tr>\n  <td>Tuesday</td>\n  <td>Science</td>\n</tr>')}` },
+          { label: 'Every row has the same number of cells', test: d => { const rows = all(d.body, 'tr'); return rows.length > 0 && rows.every(r => r.children.length === rows[0].children.length); },
+            fix: `Count the cells in each row. They must match, or the table will look broken. If the top row has 2 cells, every row needs 2 cells.` },
+          { label: 'No cell is empty', test: d => { const cells = all(d.body, 'th, td'); return cells.length > 0 && cells.every(hasText); },
+            fix: `Write something inside every cell:${ex('<td>Monday</td>')}` }
+        ],
+        solution: `<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Timetable</title>
+  </head>
+  <body>
+    <h1>My Timetable</h1>
+
+    <table border="1">
+      <tr>
+        <th>Day</th>
+        <th>Subject</th>
+      </tr>
+      <tr>
+        <td>Monday</td>
+        <td>Maths</td>
+      </tr>
+      <tr>
+        <td>Tuesday</td>
+        <td>Science</td>
+      </tr>
+    </table>
+  </body>
+</html>`,
+        notes: [
+          'Build a table from the outside in: <code>&lt;table&gt;</code>, then rows <code>&lt;tr&gt;</code>, then cells <code>&lt;th&gt;</code> or <code>&lt;td&gt;</code>.',
+          'Cells always live inside a row, and rows always live inside the table.'
+        ]
+      },
+
+      /* ===================== PROJECT 6 ===================== */
+      {
+        title: '6. Contact Form',
+        summary: 'Create a form with labelled boxes and a button.',
+        freeTrial: false,
+        learn: `${goal('how to collect information from visitors with a form.')}
+                <p>A <strong>form</strong> lets people type their name, email or a message. Each box needs a <strong>label</strong> that names it. The label and the box are joined by matching <code>for</code> and <code>id</code>.</p>
+                ${words([['<form>', 'holds the whole form'], ['<label for="x">', 'the name shown next to a box'], ['<input id="x">', 'a box to type in. The id must match the label'], ['type="email"', 'a box made for email addresses'], ['<textarea>', 'a big box for longer messages'], ['<button>', 'a button, such as Send']])}
+                ${codeBlock('form.html', `<form>
+  <label for="name">Your name:</label>     <!-- for="name" ... -->
+  <input type="text" id="name">            <!-- ...matches id="name" -->
+
+  <label for="email">Your email:</label>
+  <input type="email" id="email">
+
+  <button type="submit">Send</button>
+</form>`)}`,
+        projectTitle: 'Project: Contact Me',
+        brief: 'Build a contact form.',
+        tasks: [
+          'A <code>&lt;form&gt;</code>.',
+          'A name box (<code>type="text"</code>) and an email box (<code>type="email"</code>), each with a <code>&lt;label&gt;</code> that matches its <code>id</code>.',
+          'A message box using <code>&lt;textarea&gt;</code>, also with a label.',
+          'A <code>&lt;button type="submit"&gt;</code> with text on it.'
+        ],
+        starter: `<!DOCTYPE html>
+<html>
+  <head>
+    <title>Contact Me</title>
+  </head>
+  <body>
+    <h1>Contact Me</h1>
+
+    <!-- build your form here -->
+
+  </body>
+</html>`,
+        checks: [
+          { label: 'There is a <form>', test: d => all(d.body, 'form').length >= 1,
+            fix: `Wrap everything in a form:${ex('<form>\n  …\n</form>')}` },
+          { label: 'There is a text box for the name (type="text")', test: d => all(d.body, 'form input').some(i => (i.getAttribute('type') || 'text') === 'text'),
+            fix: `Add an input box for the name:${ex('<input type="text" id="name">')}` },
+          { label: 'There is an email box (type="email")', test: d => all(d.body, 'form input').some(i => i.getAttribute('type') === 'email'),
+            fix: `Add a box made for emails:${ex('<input type="email" id="email">')}` },
+          { label: 'There is a <textarea> for the message', test: d => all(d.body, 'form textarea').length >= 1,
+            fix: `Use a textarea for long messages (it needs a closing tag):${ex('<textarea id="message"></textarea>')}` },
+          { label: 'Every box has a <label> whose for matches its id', test: d => { const f = all(d.body, 'form input, form textarea').filter(e => e.getAttribute('type') !== 'submit'); return f.length >= 3 && f.every(e => e.id && all(d.body, 'label').some(l => l.getAttribute('for') === e.id && hasText(l))); },
+            fix: `Each box needs a label with text, and the label's <code>for</code> must be the same word as the box's <code>id</code>:${ex('<label for="name">Your name:</label>\n<input type="text" id="name">')}` },
+          { label: 'There is a <button type="submit"> with text', test: d => all(d.body, 'form button').some(b => hasText(b) && (b.getAttribute('type') || 'submit') === 'submit'),
+            fix: `Finish the form with a button that has text on it:${ex('<button type="submit">Send</button>')}` }
+        ],
+        solution: `<!DOCTYPE html>
+<html>
+  <head>
+    <title>Contact Me</title>
+  </head>
+  <body>
+    <h1>Contact Me</h1>
+
+    <form>
+      <p>
+        <label for="name">Your name:</label>
+        <input type="text" id="name">
+      </p>
+      <p>
+        <label for="email">Your email:</label>
+        <input type="email" id="email">
+      </p>
+      <p>
+        <label for="message">Your message:</label><br>
+        <textarea id="message"></textarea>
+      </p>
+      <button type="submit">Send</button>
+    </form>
+  </body>
+</html>`,
+        notes: [
+          'The label\'s <code>for="name"</code> and the input\'s <code>id="name"</code> must be exactly the same word. That joins them.',
+          '<code>&lt;input&gt;</code> has no closing tag, but <code>&lt;textarea&gt;</code> and <code>&lt;button&gt;</code> do.'
+        ]
+      },
+
+      /* ===================== PROJECT 7 ===================== */
+      {
+        title: '7. Final Project: My Mini Website',
+        summary: 'Combine everything into one finished page.',
+        freeTrial: false,
+        learn: `${goal('how to combine everything you know into one complete page.')}
+                <p>You now know all the building blocks. A good page uses them together: a clear title, sections with headings, text, a list, a link and a picture.</p>
+                <p><strong>Plan before you type.</strong> Decide your topic (a hobby, a pet, a sport), then write down which section will use which tag.</p>
+                ${words([['plan', 'decide what goes on the page before you start typing'], ['section', 'a part of the page that has its own h2 heading']])}
+                ${tip('If you get stuck, look back at the earlier projects or open the HTML Cheat Sheet from the menu.')}`,
+        projectTitle: 'Final Project: My Mini Website',
+        brief: 'Build a mini website about a topic you love.',
+        tasks: [
+          'The full page skeleton with a <code>&lt;title&gt;</code>.',
+          'One <code>&lt;h1&gt;</code> and at least two <code>&lt;h2&gt;</code> section headings.',
+          'At least one <code>&lt;p&gt;</code> paragraph.',
+          'A list (<code>&lt;ul&gt;</code> or <code>&lt;ol&gt;</code>) with at least 3 items.',
+          'A link and a picture (with <code>alt</code>).',
+          'A table <em>or</em> a form.'
+        ],
+        starter: `<!-- Plan your page first, then type it here. -->
+`,
+        checks: [
+          { label: 'The page starts with <!DOCTYPE html> and has <html>, <head>, <body>', test: (d, s) => /<!doctype html>/i.test(s) && /<html[\s>]/i.test(s) && /<head[\s>]/i.test(s) && /<body[\s>]/i.test(s),
+            fix: `Start with the page skeleton:${ex('<!DOCTYPE html>\n<html>\n  <head>\n    <title>My Page</title>\n  </head>\n  <body>\n    …\n  </body>\n</html>')}` },
+          { label: 'There is a <title> with text', test: d => hasText(d.querySelector('head title')),
+            fix: `Put a title inside the head:${ex('<title>My Mini Website</title>')}` },
+          { label: 'There is one <h1> and at least 2 <h2> headings', test: d => textCount(d.body, 'h1') === 1 && textCount(d.body, 'h2') >= 2,
+            fix: `Use one main heading and two section headings:${ex('<h1>My Dog Biscuit</h1>\n<h2>About Biscuit</h2>\n<h2>Things He Loves</h2>')}` },
+          { label: 'There is at least one <p> paragraph with text', test: d => textCount(d.body, 'p') >= 1,
+            fix: `Add a paragraph:${ex('<p>Biscuit is a happy brown dog.</p>')}` },
+          { label: 'There is a list with at least 3 items', test: d => all(d.body, 'ul, ol').some(l => all(l, 'li').filter(hasText).length >= 3),
+            fix: `Add a list with three items:${ex('<ul>\n  <li>Walks</li>\n  <li>Treats</li>\n  <li>Naps</li>\n</ul>')}` },
+          { label: 'There is a link with an https:// address', test: d => all(d.body, 'a').some(a => /^https?:\/\//i.test(a.getAttribute('href') || '') && hasText(a)),
+            fix: `Add a link:${ex('<a href="https://www.wikipedia.org" target="_blank">Learn more</a>')}` },
+          { label: 'There is a picture with src and alt', test: d => all(d.body, 'img').some(i => (i.getAttribute('src') || '').trim() && (i.getAttribute('alt') || '').trim().length >= 3),
+            fix: `Add a picture with a description:${ex('<img src="https://placehold.co/300x200" alt="A picture of my dog">')}` },
+          { label: 'There is a table (with a row) or a form (with an input)', test: d => all(d.body, 'table tr').length >= 2 || all(d.body, 'form input, form textarea').length >= 1,
+            fix: `Add a small table or a small form. For example a table:${ex('<table border="1">\n  <tr><th>Food</th><th>Likes it?</th></tr>\n  <tr><td>Bones</td><td>Yes</td></tr>\n</table>')}` }
+        ],
+        solution: `<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Dog Biscuit</title>
+  </head>
+  <body>
+    <h1>My Dog Biscuit</h1>
+
+    <h2>About Biscuit</h2>
+    <p>Biscuit is a happy brown dog who loves to play.</p>
+    <img src="https://placehold.co/300x200" alt="A picture of my dog Biscuit">
+
+    <h2>Things He Loves</h2>
+    <ul>
+      <li>Long walks</li>
+      <li>Tasty treats</li>
+      <li>Afternoon naps</li>
+    </ul>
+
+    <table border="1">
+      <tr>
+        <th>Food</th>
+        <th>Likes it?</th>
+      </tr>
+      <tr>
+        <td>Bones</td>
+        <td>Yes</td>
+      </tr>
+    </table>
+
+    <p><a href="https://www.wikipedia.org" target="_blank">Learn more about dogs</a></p>
+  </body>
+</html>`,
+        notes: [
+          'This page uses everything: skeleton, headings, paragraph, picture, list, table and link.',
+          'Your topic can be completely different. Only the tags need to match the checklist.'
+        ]
+      }
+    ];
+    /*DATA-END*/
+
+    /* ------------------------------------------------------------------------
+       B. CLOUD PERSISTENCE (FIREBASE FIRESTORE + GRACEFUL LOCAL FALLBACK)
+       ------------------------------------------------------------------------ */
+    let db = null;
+    let auth = null;
+    let firebaseReady = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'robolearn-academy-default';
+
+    const LOCAL_STUDENTS_KEY = 'rl_cloud_students_v4';
+    const LOCAL_ADMIN_PASS_KEY = 'rl_admin_password_v3';
+    const SESSION_USER_KEY = 'rl_active_student_v3';
+    const SESSION_ADMIN_KEY = 'rl_active_admin_v3';
+    const POINTS_PER_PROJECT = 50;
+    const COURSE = 'html';
+
+    let allStudentsMap = {};
+    let currentStudent = null;
+    let currentLessonIdx = 0;
+    let failedAttempts = {};
+
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => document.querySelectorAll(sel);
+
+    function showToast(message, icon = '✨') {
+      const container = $('#toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = '0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    function copyTextToClipboard(text, successMsg = 'Copied to clipboard!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, '📋');
+      } catch (e) {
+        showToast('Could not copy automatically.', '⚠️');
+      }
+      document.body.removeChild(ta);
+    }
+
+    window.copyCodeBlock = function(btn) {
+      const text = btn.closest('.code-wrap').querySelector('pre').textContent;
+      copyTextToClipboard(text, 'Code copied!');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => (btn.textContent = orig), 1600);
+    };
+
+    function loadLocalStudents() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STUDENTS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveLocalStudents(map) {
+      try { localStorage.setItem(LOCAL_STUDENTS_KEY, JSON.stringify(map)); } catch (e) { /* ignore */ }
+    }
+
+    async function saveStudentRecord(studentObj) {
+      allStudentsMap[studentObj.username] = studentObj;
+      saveLocalStudents(allStudentsMap);
+
+      if (firebaseReady && db && auth?.currentUser) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'students', studentObj.username);
+          await setDoc(ref, studentObj, { merge: true });
+        } catch (err) {
+          console.error('Firestore save error:', err);
+        }
+      }
+    }
+
+    async function deleteStudentRecord(username) {
+      delete allStudentsMap[username];
+      saveLocalStudents(allStudentsMap);
+
+      if (firebaseReady && db && auth?.currentUser) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'students', username);
+          await deleteDoc(ref);
+        } catch (err) {
+          console.error('Firestore delete error:', err);
+        }
+      }
+    }
+
+    async function initCloudBackend() {
+      allStudentsMap = loadLocalStudents();
+
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          if (auth.currentUser) {
+            firebaseReady = true;
+            $('#cloud-status-pill').textContent = '☁️ Cloud Live';
+            $('#cloud-status-pill').classList.add('green');
+            $('#admin-sync-badge').textContent = '● Cloud Database Synced';
+            $('#sidebar-sync-label').textContent = 'Cloud Live';
+
+            const studentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+            onSnapshot(
+              studentsCol,
+              (snapshot) => {
+                const fresh = {};
+                snapshot.forEach(d => {
+                  if (d.id === 'alex_builds' || d.id === 'sam_trial') { deleteDoc(d.ref).catch(() => {}); return; }
+                  fresh[d.id] = d.data();
+                });
+                allStudentsMap = fresh;
+                saveLocalStudents(fresh);
+
+                if (currentStudent && allStudentsMap[currentStudent.username]) {
+                  const prevStatus = currentStudent.status;
+                  currentStudent = allStudentsMap[currentStudent.username];
+                  const justActivated = prevStatus === 'pending' && currentStudent.status === 'active';
+                  if (justActivated) showToast('🎉 Your account has been unlocked by your instructor!', '✅');
+                  syncStudentUI(justActivated);
+                }
+                if (document.body.classList.contains('admin-active')) {
+                  renderAdminDashboard();
+                }
+              },
+              (error) => {
+                console.warn('Firestore snapshot listener error:', error);
+              }
+            );
+          }
+        }
+      } catch (e) {
+        console.warn('Running in local-sync mode:', e);
+        $('#cloud-status-pill').textContent = 'Local Mode';
+        $('#admin-sync-badge').textContent = '● Local Storage Mode';
+      }
+
+      restoreSessionAfterInit();
+    }
+
+    /* ------------------------------------------------------------------------
+       C. AUTHENTICATION & DUAL PORTAL SWITCHING
+       ------------------------------------------------------------------------ */
+    const PORTAL_MODE = document.documentElement.dataset.portal === 'admin' ? 'admin' : 'student';
+    const portalLink = document.getElementById('portal-switch-link');
+    if (portalLink) portalLink.innerHTML = PORTAL_MODE === 'admin'
+      ? 'Are you a student? <a href="Student.html">Go to Student Portal</a>'
+      : 'Instructor? <a href="Admin.html">Open Admin Portal</a>';
+
+    function switchAuthTab(mode) {
+      const isAdmin = mode === 'admin';
+      $('#mode-student-btn').classList.toggle('active', !isAdmin);
+      $('#mode-admin-btn').classList.toggle('active', isAdmin);
+      $('#student-auth-pane').style.display = isAdmin ? 'none' : 'block';
+      $('#admin-auth-pane').style.display = isAdmin ? 'block' : 'none';
+      $('#stu-auth-error').classList.remove('show');
+      $('#adm-auth-error').classList.remove('show');
+    }
+
+    $('#mode-student-btn').addEventListener('click', () => switchAuthTab('student'));
+    $('#mode-admin-btn').addEventListener('click', () => switchAuthTab('admin'));
+
+    function getAdminPassword() {
+      return localStorage.getItem(LOCAL_ADMIN_PASS_KEY) || 'robolearn2026';
+    }
+
+    $('#student-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errEl = $('#stu-auth-error');
+      errEl.classList.remove('show');
+
+      const uname = $('#stu-username').value.trim().toLowerCase();
+      const pwd = $('#stu-password').value.trim();
+
+      const stu = allStudentsMap[uname];
+      if (!stu || stu.password !== pwd) {
+        errEl.textContent = 'That username or password is not right. Check the login message from your instructor.';
+        errEl.classList.add('show');
+        return;
+      }
+
+      loginAsStudent(stu);
+      showToast(`Welcome back, ${stu.name}!`, '👋');
+    });
+
+    function loginAsStudent(stu) {
+      currentStudent = stu;
+      currentLessonIdx = 0;
+      localStorage.setItem(SESSION_USER_KEY, stu.username);
+      localStorage.removeItem(SESSION_ADMIN_KEY);
+      document.body.classList.remove('admin-active');
+      $('#auth-screen').style.display = 'none';
+      syncStudentUI();
+      showPage('home');
+    }
+
+    $('#admin-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errEl = $('#adm-auth-error');
+      errEl.classList.remove('show');
+
+      const u = $('#adm-username').value.trim().toLowerCase();
+      const p = $('#adm-password').value.trim();
+
+      if (u !== 'admin' || p !== getAdminPassword()) {
+        errEl.textContent = 'Incorrect admin username or password.';
+        errEl.classList.add('show');
+        return;
+      }
+
+      openAdminConsole();
+      showToast('Signed in to Instructor Console', '⚡');
+    });
+
+    function openAdminConsole() {
+      localStorage.setItem(SESSION_ADMIN_KEY, 'true');
+      document.body.classList.add('admin-active');
+      $('#auth-screen').style.display = 'none';
+      renderAdminDashboard();
+    }
+
+    window.exitAdminConsole = function() {
+      localStorage.removeItem(SESSION_ADMIN_KEY);
+      document.body.classList.remove('admin-active');
+      $('#auth-screen').style.display = 'grid';
+      switchAuthTab('admin');
+      $('#adm-password').value = '';
+    };
+
+    window.openAdminFromStudent = function() {
+      closeAccountMenu();
+      $('#auth-screen').style.display = 'grid';
+      switchAuthTab('admin');
+    };
+
+
+    window.refreshStudentAccount = function() {
+      if (!currentStudent) return;
+      const fresh = allStudentsMap[currentStudent.username];
+      if (fresh) {
+        currentStudent = fresh;
+        syncStudentUI(true);
+        if (fresh.status === 'active') {
+          showToast('Your account is unlocked! All 7 projects are open.', '🎉');
+        } else {
+          showToast('Still waiting. Ask your instructor to unlock your account.', '⏳');
+        }
+      }
+    };
+
+    function signOutStudent() {
+      closeAccountMenu();
+      currentStudent = null;
+      localStorage.removeItem(SESSION_USER_KEY);
+      $('#auth-screen').style.display = 'grid';
+      switchAuthTab('student');
+      $('#stu-password').value = '';
+    }
+
+    $('#switch-account').addEventListener('click', signOutStudent);
+    $('#dd-logout').addEventListener('click', signOutStudent);
+
+    /* ------------------------------------------------------------------------
+       D. INSTRUCTOR ADMIN CONSOLE LOGIC
+       ------------------------------------------------------------------------ */
+    window.generateRandomPassword = function() {
+      const words = ['Robo', 'Code', 'Tech', 'Cyber', 'Mech', 'Byte', 'Volt', 'Chip'];
+      const w = words[Math.floor(Math.random() * words.length)];
+      const num = Math.floor(1000 + Math.random() * 9000);
+      return `${w}#${num}`;
+    };
+
+    $('#gen-pass-btn').addEventListener('click', () => {
+      $('#new-stu-pass').value = generateRandomPassword();
+    });
+
+    $('#gen-user-btn').addEventListener('click', () => {
+      const name = $('#new-stu-name').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+      const suffix = Math.floor(10 + Math.random() * 89);
+      $('#new-stu-user').value = (name || 'student') + '_' + suffix;
+    });
+
+    $('#create-student-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = $('#new-stu-name').value.trim();
+      const username = $('#new-stu-user').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      const password = $('#new-stu-pass').value.trim();
+      const plan = $('#new-stu-plan').value;
+      const status = $('#new-stu-status').value;
+      const notes = $('#new-stu-notes').value.trim();
+
+      if (!name || username.length < 3 || password.length < 4) {
+        showToast('Enter a name, a username (3+ letters) and a password (4+ characters).', '⚠️');
+        return;
+      }
+      if (allStudentsMap[username]) {
+        showToast(`Username "@${username}" already exists! Choose a different one.`, '⚠️');
+        return;
+      }
+
+      const newStudent = {
+        username,
+        password,
+        name,
+        plan,
+        status,
+        notes,
+        completedLessons: [],
+        drafts: {},
+        createdAt: new Date().toISOString()
+      };
+
+      await saveStudentRecord(newStudent);
+      renderAdminDashboard();
+      copyStudentCredentials(username);
+
+      $('#create-student-form').reset();
+      $('#new-stu-pass').value = generateRandomPassword();
+      showToast(`Added ${name} and copied the login message!`, '🎉');
+    });
+
+    window.copyStudentCredentials = function(username) {
+      const s = allStudentsMap[username];
+      if (!s) return;
+      const portalUrl = window.location.href.split('#')[0];
+      const msg =
+        `🚀 Welcome to RoboLearn Academy, ${s.name}!\n` +
+        `🌐 Portal Link: ${portalUrl}\n` +
+        `👤 Username: ${s.username}\n` +
+        `🔑 Password: ${s.password}\n` +
+        `📚 Course: HTML Projects\n` +
+        `📌 Status: ${s.status === 'active' ? 'Paid. All 7 projects are open' : 'Waiting for payment. Project 1 is open to try'}`;
+      copyTextToClipboard(msg, `Login message for ${s.name} copied!`);
+    };
+
+    window.toggleStudentPaymentStatus = async function(username) {
+      const s = allStudentsMap[username];
+      if (!s) return;
+      s.status = s.status === 'active' ? 'pending' : 'active';
+      await saveStudentRecord(s);
+      renderAdminDashboard();
+      if (s.status === 'active') {
+        showToast(`✅ ${s.name} is now unlocked. All 7 projects are open.`, '✅');
+      } else {
+        showToast(`⏳ ${s.name} is back to "Not paid yet".`, '⏳');
+      }
+    };
+
+    window.openEditStudentModal = function(username) {
+      const s = allStudentsMap[username];
+      if (!s) return;
+      $('#edit-stu-username').value = s.username;
+      $('#edit-stu-subtitle').textContent = `Editing @${s.username}`;
+      $('#edit-stu-name').value = s.name;
+      $('#edit-stu-pass').value = s.password;
+      $('#edit-stu-status').value = s.status;
+      $('#edit-stu-notes').value = s.notes || '';
+      $('#edit-student-modal').classList.add('show');
+    };
+
+    $('#save-edit-student-btn').addEventListener('click', async () => {
+      const uname = $('#edit-stu-username').value;
+      const s = allStudentsMap[uname];
+      if (!s) return;
+      s.name = $('#edit-stu-name').value.trim() || s.name;
+      s.password = $('#edit-stu-pass').value.trim() || s.password;
+      s.status = $('#edit-stu-status').value;
+      s.notes = $('#edit-stu-notes').value.trim();
+      await saveStudentRecord(s);
+      closeModal('edit-student-modal');
+      renderAdminDashboard();
+      showToast(`Updated ${s.name}!`, '💾');
+    });
+
+    let pendingDeleteUser = null;
+    window.removeStudentAccount = function(username) {
+      const s = allStudentsMap[username];
+      if (!s) return;
+      pendingDeleteUser = username;
+      $('#confirm-delete-text').textContent = `${s.name} (@${username}) and their progress will be removed. This cannot be undone.`;
+      $('#confirm-delete-modal').classList.add('show');
+    };
+
+    $('#confirm-delete-btn').addEventListener('click', async () => {
+      if (!pendingDeleteUser) return;
+      const u = pendingDeleteUser;
+      pendingDeleteUser = null;
+      await deleteStudentRecord(u);
+      closeModal('confirm-delete-modal');
+      renderAdminDashboard();
+      showToast(`Removed student @${u}`, '🗑️');
+    });
+
+    window.openAdminSettings = function() {
+      $('#new-admin-pass').value = '';
+      $('#admin-settings-modal').classList.add('show');
+    };
+
+    $('#save-admin-pass-btn').addEventListener('click', () => {
+      const np = $('#new-admin-pass').value.trim();
+      if (np.length < 6) {
+        showToast('Admin password must be at least 6 characters.', '⚠️');
+        return;
+      }
+      localStorage.setItem(LOCAL_ADMIN_PASS_KEY, np);
+      closeModal('admin-settings-modal');
+      showToast('Instructor password updated!', '🔐');
+    });
+
+    window.closeModal = function(id) {
+      document.getElementById(id).classList.remove('show');
+    };
+
+    const doneCount = s => (s?.completedLessons || []).filter(k => k.startsWith(COURSE + ':')).length;
+
+    function renderAdminDashboard() {
+      const list = Object.values(allStudentsMap);
+      const activeCount = list.filter(s => s.status === 'active').length;
+      const pendingCount = list.filter(s => s.status !== 'active').length;
+      const totalDone = list.reduce((sum, s) => sum + doneCount(s), 0);
+
+      $('#adm-stat-total').textContent = list.length;
+      $('#adm-stat-active').textContent = activeCount;
+      $('#adm-stat-pending').textContent = pendingCount;
+      $('#adm-stat-lessons').textContent = totalDone;
+
+      const q = ($('#admin-search').value || '').toLowerCase();
+      const filterStatus = $('#admin-status-filter').value;
+
+      const filtered = list.filter(s => {
+        const matchesText = (s.name + ' ' + s.username + ' ' + (s.notes || '')).toLowerCase().includes(q);
+        const matchesStatus = filterStatus === 'all' || s.status === filterStatus;
+        return matchesText && matchesStatus;
+      });
+
+      const tbody = $('#admin-students-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:26px;" class="muted">${list.length ? 'No students match your search.' : 'No students yet. Add your first student on the left.'}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        const isActive = s.status === 'active';
+        return `
+          <tr>
+            <td>
+              <strong style="display:block; color:var(--text-primary);">${esc(s.name)}</strong>
+              <span style="font-size:0.78rem; color:var(--text-muted);">@${esc(s.username)}</span>
+              ${s.notes ? `<div style="font-size:0.75rem; color:var(--accent-cyan); margin-top:2px;">📝 ${esc(s.notes)}</div>` : ''}
+            </td>
+            <td>
+              <div class="pwd-chip"><span>${esc(s.password)}</span></div>
+            </td>
+            <td>
+              ${isActive
+                ? '<span class="pill green">✅ Paid</span>'
+                : '<span class="pill gold">⏳ Not paid yet</span>'}
+            </td>
+            <td>
+              <strong>${doneCount(s)} / ${LESSONS.length}</strong>
+            </td>
+            <td>
+              <div class="table-actions">
+                <button class="btn small ${isActive ? 'secondary' : 'success'}" type="button" onclick="toggleStudentPaymentStatus('${esc(s.username)}')">
+                  ${isActive ? 'Lock (unpaid)' : '✅ Mark as Paid'}
+                </button>
+                <button class="btn small ghost" type="button" onclick="copyStudentCredentials('${esc(s.username)}')" title="Copy login message">
+                  📋 Copy Login Message
+                </button>
+                <button class="btn small ghost" type="button" onclick="openEditStudentModal('${esc(s.username)}')" title="Edit">
+                  ✏️
+                </button>
+                <button class="btn small danger" type="button" onclick="removeStudentAccount('${esc(s.username)}')" title="Delete">
+                  ✕
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    $('#new-stu-name').addEventListener('blur', () => {
+      if (!$('#new-stu-user').value.trim() && $('#new-stu-name').value.trim()) $('#gen-user-btn').click();
+    });
+    $('#admin-search').addEventListener('input', renderAdminDashboard);
+    $('#admin-status-filter').addEventListener('change', renderAdminDashboard);
+
+    /* ------------------------------------------------------------------------
+       E. STUDENT PORTAL: NAVIGATION, DASHBOARD & PROJECT PLAYER
+       ------------------------------------------------------------------------ */
+    function closeMobileSidebar() {
+      $('#sidebar').classList.remove('open');
+      $('#sidebar-backdrop').classList.remove('show');
+    }
+
+    window.showPage = function(id) {
+      if (id !== 'courses') flushVisibleDraft();
+      $$('.page').forEach(p => p.classList.toggle('active', p.id === id));
+      $$('.sideitem[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === id));
+      closeMobileSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (id === 'courses') renderLessonPlayer();
+      if (id === 'resources') renderCheatSheet();
+    };
+
+    $$('.sideitem[data-page]').forEach(btn => {
+      btn.addEventListener('click', () => showPage(btn.dataset.page));
+    });
+
+    $('#side-toggle').addEventListener('click', () => {
+      const isOpen = $('#sidebar').classList.toggle('open');
+      $('#sidebar-backdrop').classList.toggle('show', isOpen);
+    });
+    $('#sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+    window.openLesson = function(idx) {
+      currentLessonIdx = idx;
+      showPage('courses');
+    };
+
+    window.continueLearning = function() {
+      if (!currentStudent) return;
+      const done = currentStudent.completedLessons || [];
+      const paid = currentStudent.status === 'active';
+      for (let i = 0; i < LESSONS.length; i++) {
+        if (done.includes(`${COURSE}:${i}`)) continue;
+        if (!paid && !LESSONS[i].freeTrial) continue;
+        openLesson(i);
+        return;
+      }
+      showToast(paid ? 'You finished every project. Great work!' : 'You finished the free project. Ask your instructor to unlock the rest.', '🎉');
+      showPage('courses');
+    };
+
+    function levelInfo(points) {
+      const steps = [0, 100, 200, 350];
+      const titles = ['🌱 Level 1 · Beginner', '🔧 Level 2 · Page Builder', '⚡ Level 3 · Web Maker', '🚀 Level 4 · Web Developer'];
+      let idx = 0;
+      steps.forEach((n, i) => { if (points >= n) idx = i; });
+      const next = steps[idx + 1];
+      return { idx, title: titles[idx], toNext: next === undefined ? 0 : next - points, max: next === undefined };
+    }
+
+    function syncStudentUI(rerenderPlayer = false) {
+      if (!currentStudent) return;
+      const isPaid = currentStudent.status === 'active';
+
+      $('#pending-banner').classList.toggle('show', !isPaid);
+      const headerPill = $('#header-enrollment-pill');
+      headerPill.className = isPaid ? 'pill green' : 'pill gold';
+      headerPill.textContent = isPaid ? '✅ Paid' : '⏳ Not paid yet (free trial)';
+
+      const firstName = currentStudent.name.split(' ')[0];
+      $('#account-chip').textContent = `${firstName} ▾`;
+      $('#dd-name').textContent = currentStudent.name;
+      $('#dd-handle').textContent = `@${currentStudent.username} · ${isPaid ? 'Paid' : 'Not paid yet'}`;
+
+      $('#profile-display').textContent = currentStudent.name;
+      $('#profile-handle').textContent = `@${currentStudent.username} · Student Workspace`;
+      $('#profile-username').textContent = `@${currentStudent.username}`;
+      $('#profile-plan-badge').textContent = 'HTML Projects';
+
+      const statusTextEl = $('#profile-status-text');
+      statusTextEl.textContent = isPaid ? 'Paid' : 'Not paid yet';
+      statusTextEl.style.color = isPaid ? 'var(--accent-green)' : 'var(--accent-gold)';
+
+      const done = doneCount(currentStudent);
+      const total = LESSONS.length;
+      const points = done * POINTS_PER_PROJECT;
+      const lvl = levelInfo(points);
+      const pct = Math.round((done / total) * 100);
+
+      $('#profile-xp').textContent = `${points} points`;
+      $('#xp-pill').textContent = `${points} points`;
+      $('#profile-level-badge').textContent = lvl.title;
+      $('#points-xp').textContent = points;
+      $('#points-lessons').textContent = `${done}/${total}`;
+      $('#level-num').textContent = lvl.idx + 1;
+      $('#xp-next').textContent = lvl.max ? 'Max' : lvl.toNext;
+      $('#prog-done').textContent = done;
+      $('#prog-left').textContent = total - done;
+      $('#overall-pct-pill').textContent = `${pct}% Complete`;
+      $('#dash-progress-bar').style.width = `${pct}%`;
+      $('#progress-status-note').textContent = done === total ? '🏆 You finished every project!' : '🚀 Press “Continue My Projects” to carry on.';
+
+      renderProjectCards();
+      renderSidebarProjects();
+      if ($('#courses').classList.contains('active')) {
+        if (rerenderPlayer) renderLessonPlayer(); else renderLessonNav();
+      }
+    }
+
+    function lessonState(idx) {
+      const done = (currentStudent?.completedLessons || []).includes(`${COURSE}:${idx}`);
+      const locked = currentStudent?.status !== 'active' && !LESSONS[idx].freeTrial;
+      return { done, locked };
+    }
+
+    function renderProjectCards() {
+      $('#subject-grid').innerHTML = LESSONS.map((L, i) => {
+        const { done, locked } = lessonState(i);
+        return `
+          <article class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="iconbox">${done ? '✅' : locked ? '🔒' : '🛠️'}</div>
+              <span class="pill ${done ? 'green' : locked ? 'gold' : ''}">${done ? 'Done ✓' : locked ? 'Locked' : 'Ready'}</span>
+            </div>
+            <h3>${esc(L.title)}</h3>
+            <p>${esc(L.summary)}</p>
+            <div class="bottom">
+              <span class="muted" style="font-size:0.8rem;">${i === 0 ? 'Free to try' : '+50 points'}</span>
+              <button class="btn small" type="button" onclick="openLesson(${i})">${done ? 'Open again →' : locked ? 'See project →' : 'Start →'}</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderSidebarProjects() {
+      $('#sidebar-projects').innerHTML = LESSONS.map((L, i) => {
+        const { done, locked } = lessonState(i);
+        return `<button class="sideitem" type="button" onclick="openLesson(${i})"><span class="si">${done ? '✓' : locked ? '🔒' : (i + 1)}</span> ${esc(L.title.replace(/^\d+\.\s*/, ''))}</button>`;
+      }).join('');
+    }
+
+    function renderLessonNav() {
+      const total = LESSONS.length;
+      const done = doneCount(currentStudent);
+      $('#sidebar-course-sub').textContent = `${done} of ${total} finished`;
+      $('#course-progress').textContent = `${done} of ${total} finished`;
+      $('#lesson-progress-bar').style.width = `${Math.round((done / total) * 100)}%`;
+
+      $('#lesson-list').innerHTML = LESSONS.map((L, idx) => {
+        const { done: isDone, locked } = lessonState(idx);
+        return `
+          <button class="lesson-btn ${idx === currentLessonIdx ? 'active' : ''} ${isDone ? 'done-item' : ''} ${locked ? 'locked-item' : ''}" type="button" onclick="gotoLesson(${idx})">
+            <span>${esc(L.title)}</span>
+            <span>${isDone ? '✓' : locked ? '🔒' : '›'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.currentLessonNumber = () => currentLessonIdx;
+    let draftSaveTimer = null;
+
+    function persistVisibleDraft() {
+      const editor = $('#sandbox-code');
+      if (!currentStudent || !editor) return;
+      const key = `${COURSE}:${currentLessonIdx}`;
+      if (!currentStudent.drafts) currentStudent.drafts = {};
+      currentStudent.drafts[key] = editor.value;
+      // Save locally immediately so changing pages or closing the tab cannot lose recent typing.
+      allStudentsMap[currentStudent.username] = currentStudent;
+      saveLocalStudents(allStudentsMap);
+      if (draftSaveTimer) clearTimeout(draftSaveTimer);
+      const status = $('#draft-save-status');
+      if (status) status.textContent = 'Saving…';
+      draftSaveTimer = setTimeout(async () => {
+        await saveStudentRecord(currentStudent);
+        if (status && $('#sandbox-code') === editor) status.textContent = 'Saved';
+      }, 650);
+    }
+
+    function flushVisibleDraft() {
+      const editor = $('#sandbox-code');
+      if (!currentStudent || !editor) return;
+      if (draftSaveTimer) clearTimeout(draftSaveTimer);
+      const key = `${COURSE}:${currentLessonIdx}`;
+      if (!currentStudent.drafts) currentStudent.drafts = {};
+      currentStudent.drafts[key] = editor.value;
+      allStudentsMap[currentStudent.username] = currentStudent;
+      saveStudentRecord(currentStudent);
+    }
+
+    window.gotoLesson = function(i) {
+      flushVisibleDraft();
+      currentLessonIdx = Math.max(0, Math.min(LESSONS.length - 1, i));
+      renderLessonPlayer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.renderLessonPlayer = function() {
+      if (!currentStudent) return;
+      renderLessonNav();
+
+      const L = LESSONS[currentLessonIdx];
+      const key = `${COURSE}:${currentLessonIdx}`;
+      const { done, locked } = lessonState(currentLessonIdx);
+
+      if (locked) {
+        $('#lesson-content').innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span class="eyebrow">Project ${currentLessonIdx + 1} of ${LESSONS.length}</span>
+            <span class="pill gold">🔒 Locked</span>
+          </div>
+          <h2>${esc(L.title)}</h2>
+          <div class="locked-gate">
+            <div class="locked-gate-icon">🔒</div>
+            <h3 style="margin:0 0 8px; font-size:1.25rem;">This project is locked for now</h3>
+            <p class="muted" style="max-width:480px; margin:0 auto 18px;">Your instructor has not unlocked your full course yet. Project 1 is free to try in the meantime.</p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn secondary small" type="button" onclick="gotoLesson(0)">← Back to free Project 1</button>
+              <button class="btn gold small" type="button" onclick="refreshStudentAccount()">🔄 I have paid — check again</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const hasNext = currentLessonIdx < LESSONS.length - 1;
+      $('#lesson-content').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+          <span class="eyebrow">Project ${currentLessonIdx + 1} of ${LESSONS.length}</span>
+          ${done ? '<span class="pill green">Completed ✓</span>' : '<span class="pill">+50 points</span>'}
+        </div>
+        <h2>${esc(L.title)}</h2>
+
+        <div class="step-label">📘 Step 1 · Learn</div>
+        ${L.learn}
+
+        <div class="step-label">🛠️ Step 2 · Your project</div>
+        <div class="project-box">
+          <strong>${L.projectTitle}</strong>
+          <p>${L.brief}</p>
+          <ol class="task-list">${L.tasks.map(t => `<li>${t}</li>`).join('')}</ol>
+        </div>
+
+        <div class="step-label">⌨️ Step 3 · Build it, then check it</div>
+        <div class="sandbox-box">
+          <div class="sandbox-head">
+            <strong>⚡ Your Editor</strong>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+              <span id="draft-save-status" class="muted" role="status" aria-live="polite" style="font-size:.76rem;">Saved</span>
+              <button class="btn small secondary" type="button" onclick="downloadProject()">⬇ Download HTML</button>
+              <button class="btn small secondary" type="button" onclick="resetProject()">Start again</button>
+            </div>
+          </div>
+          <p class="sandbox-help">Type your page on the left. The result shows on the right as you type.</p>
+          <div class="sandbox-split">
+            <textarea class="sandbox-editor" id="sandbox-code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="HTML editor"></textarea>
+            <div class="sandbox-preview-wrap">
+              <div class="sandbox-preview-bar">What it looks like</div>
+              <iframe class="sandbox-frame" id="sandbox-frame" title="Live preview" sandbox=""></iframe>
+            </div>
+          </div>
+        </div>
+
+        <div class="check-bar no-print">
+          <button class="btn" type="button" onclick="checkProject()">✅ Check my project</button>
+          <button class="btn secondary" type="button" id="solution-btn" onclick="showSolution()" disabled title="Try the project first. This unlocks after a wrong try.">👁 Show me the correct answer</button>
+        </div>
+
+        <div id="check-results"></div>
+        <div id="solution-area"></div>
+
+        <div class="actions no-print">
+          <button class="btn secondary" type="button" onclick="gotoLesson(currentLessonNumber() - 1)" ${currentLessonIdx === 0 ? 'disabled' : ''}>← Previous project</button>
+          <button class="btn secondary" type="button" onclick="gotoLesson(currentLessonNumber() + 1)" ${!hasNext ? 'disabled' : ''}>Next project →</button>
+        </div>
+      `;
+
+      const editor = $('#sandbox-code');
+      const frame = $('#sandbox-frame');
+      const draft = currentStudent.drafts && typeof currentStudent.drafts[key] === 'string' ? currentStudent.drafts[key] : L.starter;
+      editor.value = draft;
+      frame.srcdoc = draft;
+      if (failedAttempts[key]) $('#solution-btn').disabled = false;
+
+      let draftTimer;
+      editor.addEventListener('input', () => {
+        frame.srcdoc = editor.value;
+        persistVisibleDraft();
+      });
+      editor.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const s = editor.selectionStart;
+          editor.setRangeText('  ', s, editor.selectionEnd, 'end');
+          editor.dispatchEvent(new Event('input'));
+        }
+      });
+    };
+
+    window.resetProject = function() {
+      const L = LESSONS[currentLessonIdx];
+      const editor = $('#sandbox-code');
+      if (!editor) return;
+      if (!confirm('Reset this project editor to its starter code? Your current draft will be replaced.')) return;
+      editor.value = L.starter;
+      editor.dispatchEvent(new Event('input'));
+      $('#check-results').innerHTML = '';
+      $('#solution-area').innerHTML = '';
+      showToast('Editor reset. Fresh start!', '↺');
+    };
+
+    window.downloadProject = function() {
+      const editor = $('#sandbox-code');
+      if (!editor) return;
+      flushVisibleDraft();
+      const blob = new Blob([editor.value], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `robolearn-project-${currentLessonIdx + 1}.html`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Your HTML file is ready.', '⬇️');
+    };
+
+    window.checkProject = async function() {
+      if (!currentStudent) return;
+      const L = LESSONS[currentLessonIdx];
+      const key = `${COURSE}:${currentLessonIdx}`;
+      const src = $('#sandbox-code').value;
+      const d = new DOMParser().parseFromString(src, 'text/html');
+
+      const problems = validateStructure(src);
+      const results = L.checks.map(c => {
+        let ok = false;
+        try { ok = !!c.test(d, src); } catch (e) { ok = false; }
+        return { c, ok };
+      });
+      const failed = results.filter(r => !r.ok);
+      const allOk = problems.length === 0 && failed.length === 0;
+      const box = $('#check-results');
+
+      if (!src.trim() || /^\s*<!--[\s\S]*?-->\s*$/.test(src)) {
+        failedAttempts[key] = true;
+        $('#solution-btn').disabled = false;
+        box.innerHTML = `<div class="result-card bad"><h3>Your editor is empty</h3><p>Type your page in the editor above. Start with the page skeleton from the lesson, then press Check again.</p></div>`;
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+
+      let html = '';
+      if (allOk) {
+        html += `<div class="result-card ok"><h3>🎉 Project complete! Every check is correct.</h3><p>Well done. Your page is built correctly.</p>`;
+        if (currentLessonIdx < LESSONS.length - 1) {
+          html += `<button class="btn" type="button" onclick="gotoLesson(${currentLessonIdx + 1})">Next project →</button>`;
+        } else {
+          html += `<p><strong>🏆 You finished the whole course!</strong></p>`;
+        }
+        html += `</div>`;
+      } else {
+        const count = problems.length + failed.length;
+        html += `<div class="result-card bad"><h3>Almost there! Let's fix ${count} thing${count === 1 ? '' : 's'}.</h3><p>Read each box below. It tells you what went wrong and how to do it correctly. Then press Check again.</p></div>`;
+      }
+
+      if (problems.length) {
+        html += `<div class="check-group"><h4>🔍 Problems in your tags</h4>${problems.map(p => `<div class="check-item bad"><div class="check-title">✗ ${esc(p.msg)}</div><div class="fix-box"><strong>How to fix it:</strong> ${p.fix}</div></div>`).join('')}</div>`;
+      }
+      html += `<div class="check-group"><h4>📋 Project checklist</h4>${results.map(r => r.ok
+        ? `<div class="check-item ok"><div class="check-title">✓ ${esc(r.c.label)}</div></div>`
+        : `<div class="check-item bad"><div class="check-title">✗ ${esc(r.c.label)}</div><div class="fix-box"><strong>How to do it correctly:</strong> ${r.c.fix}</div></div>`).join('')}</div>`;
+
+      box.innerHTML = html;
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      if (!allOk) {
+        failedAttempts[key] = true;
+        $('#solution-btn').disabled = false;
+        return;
+      }
+
+      if (!currentStudent.completedLessons) currentStudent.completedLessons = [];
+      if (!currentStudent.completedLessons.includes(key)) {
+        currentStudent.completedLessons.push(key);
+        if (!currentStudent.drafts) currentStudent.drafts = {};
+        currentStudent.drafts[key] = src;
+        await saveStudentRecord(currentStudent);
+        showToast(`Project finished! +${POINTS_PER_PROJECT} points`, '🎉');
+        syncStudentUI(false);
+      }
+    };
+
+    window.showSolution = function() {
+      const L = LESSONS[currentLessonIdx];
+      $('#solution-area').innerHTML = `
+        <div class="solution-box">
+          <h3>✅ One correct answer</h3>
+          <p class="muted">Your page does not need to look exactly like this. Your words and topic can be different. Compare the <strong>tags</strong>, then try typing it yourself to learn it.</p>
+          ${codeBlock('solution.html', L.solution)}
+          <h4>Why this works</h4>
+          <ul>${L.notes.map(n => `<li>${n}</li>`).join('')}</ul>
+          <button class="btn small secondary" type="button" onclick="useSolution()">Put this answer in my editor</button>
+        </div>
+      `;
+      $('#solution-area').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    window.useSolution = function() {
+      const editor = $('#sandbox-code');
+      editor.value = LESSONS[currentLessonIdx].solution;
+      editor.dispatchEvent(new Event('input'));
+      showToast('Answer added to your editor. Press Check to see it pass.', '📋');
+    };
+
+    /* ------------------------------------------------------------------------
+       F. CHEAT SHEET
+       ------------------------------------------------------------------------ */
+    function renderCheatSheet() {
+      const sections = [
+        ['1. Page skeleton', `<!DOCTYPE html>\n<html>\n  <head>\n    <title>Page name</title>\n  </head>\n  <body>\n    (everything visible goes here)\n  </body>\n</html>`],
+        ['2. Text', `<h1>Main heading</h1>\n<h2>Section heading</h2>\n<p>A paragraph with <strong>bold</strong> and <em>slanted</em> words.</p>`],
+        ['3. Lists', `<ul>              <!-- bullets -->\n  <li>Item</li>\n</ul>\n\n<ol>              <!-- numbers -->\n  <li>Step</li>\n</ol>`],
+        ['4. Links and pictures', `<a href="https://example.com" target="_blank">Link text</a>\n<img src="picture.jpg" alt="Describe the picture">`],
+        ['5. Table', `<table border="1">\n  <tr><th>Label</th><th>Label</th></tr>\n  <tr><td>Cell</td><td>Cell</td></tr>\n</table>`],
+        ['6. Form', `<form>\n  <label for="name">Name:</label>\n  <input type="text" id="name">\n  <textarea id="message"></textarea>\n  <button type="submit">Send</button>\n</form>`]
+      ];
+      $('#print-sheet').innerHTML = `
+        <div class="eyebrow">RoboLearn Academy · RL-HTML-001</div>
+        <h2 style="margin:6px 0 8px;">HTML Cheat Sheet</h2>
+        <p class="muted" style="margin-bottom:18px;">Every tag has an opening part and a closing part with a slash, except <code>&lt;img&gt;</code> and <code>&lt;input&gt;</code>.</p>
+        ${sections.map(([h, c]) => `<h3 style="margin:18px 0 8px; font-size:1.05rem;">${h}</h3>${codeBlock('HTML', c)}`).join('')}
+        <h3 style="margin:18px 0 8px; font-size:1.05rem;">Remember</h3>
+        <ul style="color:#c2d2e6; padding-left:20px;">
+          <li style="margin-bottom:6px;">Close every tag you open.</li>
+          <li style="margin-bottom:6px;">Put attribute values in double quotes.</li>
+          <li style="margin-bottom:6px;">Use one &lt;h1&gt; per page.</li>
+        </ul>
+      `;
+    }
+
+    /* ------------------------------------------------------------------------
+       G. ACCOUNT MENU, FAQ & BOOTSTRAP
+       ------------------------------------------------------------------------ */
+    function closeAccountMenu() {
+      $('#account-dropdown').classList.remove('open');
+      $('#account-chip').setAttribute('aria-expanded', 'false');
+    }
+    window.closeAccountMenu = closeAccountMenu;
+
+    $('#account-chip').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = $('#account-dropdown').classList.toggle('open');
+      $('#account-chip').setAttribute('aria-expanded', String(open));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.account-menu-wrap')) closeAccountMenu();
+    });
+
+    $$('#faq-accordion .faq-q').forEach(btn => {
+      btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
+    });
+
+    function restoreSessionAfterInit() {
+      if (PORTAL_MODE === 'admin') {
+        localStorage.removeItem(SESSION_USER_KEY);
+        if (localStorage.getItem(SESSION_ADMIN_KEY) === 'true') {
+          openAdminConsole();
+        } else {
+          $('#auth-screen').style.display = 'grid';
+          switchAuthTab('admin');
+        }
+        return;
+      }
+      if (PORTAL_MODE === 'student') {
+        localStorage.removeItem(SESSION_ADMIN_KEY);
+      }
+      if (window.location.hash === '#admin' && PORTAL_MODE === 'admin') {
+        $('#auth-screen').style.display = 'grid';
+        switchAuthTab('admin');
+        return;
+      }
+
+      if (localStorage.getItem(SESSION_ADMIN_KEY) === 'true') {
+        openAdminConsole();
+        return;
+      }
+
+      const savedUser = localStorage.getItem(SESSION_USER_KEY);
+      if (savedUser && allStudentsMap[savedUser]) {
+        loginAsStudent(allStudentsMap[savedUser]);
+      } else {
+        $('#auth-screen').style.display = 'grid';
+      }
+    }
+
+    function attachPasswordToggles() {
+      ['stu-password', 'adm-password', 'new-stu-pass', 'edit-stu-pass', 'new-admin-pass'].forEach(id => {
+        const input = document.getElementById(id);
+        if (!input || input.dataset.pwReady) return;
+        input.dataset.pwReady = '1';
+        input.type = 'password';
+        const wrap = document.createElement('div');
+        wrap.className = 'pw-wrap';
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pw-toggle';
+        btn.textContent = 'Show';
+        btn.setAttribute('aria-label', 'Show password');
+        btn.addEventListener('click', () => {
+          const show = input.type === 'password';
+          input.type = show ? 'text' : 'password';
+          btn.textContent = show ? 'Hide' : 'Show';
+          btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        });
+        wrap.appendChild(btn);
+      });
+    }
+    attachPasswordToggles();
+
+    $('#year').textContent = new Date().getFullYear();
+    $('#new-stu-pass').value = generateRandomPassword();
+    renderProjectCards();
+    renderCheatSheet();
+
+    initCloudBackend();
+  </script>
+
+</body>
+</html>
