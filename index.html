@@ -1558,6 +1558,18 @@
       .course-layout .lesson-sidebar { order: 2; }
       html[data-portal="student"] .lesson-content { padding: 18px; }
     }
+
+    /* ===== Course switcher ===== */
+    .rl-switch-cap { margin: 0 0 8px; font-weight: 700; color: var(--text-secondary); font-size: .95rem; }
+    .rl-switch { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 0 0 18px; }
+    .rl-tab { display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px 16px; border-radius: 18px; border: 2px solid var(--border-subtle); background: var(--grad-card); color: var(--text-primary); font: inherit; cursor: pointer; transition: .2s; }
+    .rl-tab:hover { border-color: var(--border-accent); transform: translateY(-2px); }
+    .rl-tab.active { border-color: var(--accent-cyan); background: linear-gradient(135deg, rgba(88,224,240,.18), rgba(167,139,250,.14)); box-shadow: 0 0 0 4px rgba(88,224,240,.12); }
+    .rl-tab-ico { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 1.5rem; background: rgba(8,14,27,.5); }
+    .rl-tab b { display: block; font-size: 1.02rem; }
+    .rl-tab small { color: var(--text-muted); }
+    .rl-tab.active small::after { content: "  · Viewing"; color: var(--accent-cyan); font-weight: 700; }
+    .rl-key { display: grid; gap: 4px; }
 </style>
 </head>
 <body>
@@ -1996,6 +2008,8 @@
         <div class="welcome-mark" aria-hidden="true">✦</div>
       </div>
 
+      <div id="switch-home"></div>
+
       <div class="how-strip">
         <div class="how-step"><div class="how-num">1</div><div><strong>Learn</strong><span>Read a short, simple explanation.</span></div></div>
         <div class="how-step"><div class="how-num">2</div><div><strong>Build</strong><span>Type your own page in the editor and watch it appear.</span></div></div>
@@ -2080,6 +2094,7 @@
       <h1 style="margin:4px 0 6px; font-size:1.85rem; letter-spacing:-0.8px;">My Lessons</h1>
       <p class="muted" style="margin:0 0 18px;">Learn the idea, build the page, then press Check. If you get stuck, we explain what to change.</p>
 
+      <div id="switch-courses"></div>
       <div id="course-overview"></div>
       <div class="course-layout">
         <aside class="panel lesson-sidebar">
@@ -2117,13 +2132,14 @@
     <!-- ======================= PAGE 3: CHEAT SHEET ======================= -->
     <section class="page" id="resources">
       <div class="eyebrow">Quick Reminder</div>
-      <h1 style="margin:4px 0 6px; font-size:1.85rem; letter-spacing:-0.8px;">HTML Cheat Sheet</h1>
-      <p class="muted" style="margin:0;">A one-page reminder of every tag you use in the projects. You can print it or save it as a PDF.</p>
+      <h1 id="sheet-title" style="margin:4px 0 6px; font-size:1.85rem; letter-spacing:-0.8px;">HTML Cheat Sheet</h1>
+      <p class="muted" id="sheet-intro" style="margin:0 0 14px;">A one-page reminder of every tag you use in the projects. You can print it or save it as a PDF.</p>
+      <div id="switch-sheet"></div>
 
       <div class="sectionhead" id="sheet-viewer-anchor">
         <div>
-          <div class="eyebrow">RoboLearn Academy · RL-HTML-001</div>
-          <h2>HTML Tags You Know</h2>
+          <div class="eyebrow" id="sheet-code">RoboLearn Academy · RL-HTML-001</div>
+          <h2 id="sheet-h2">HTML Tags You Know</h2>
         </div>
         <button class="btn small no-print" type="button" onclick="window.print()">🖨️ Print / Save as PDF</button>
       </div>
@@ -2966,7 +2982,7 @@
           if (profile.email && user.email && profile.email.toLowerCase() !== user.email.toLowerCase()) { await signOut(auth); throw new Error('The signed-in email does not match the student profile.'); }
           if (PORTAL_MODE === 'admin') { await signOut(auth); $('#auth-screen').style.display='grid'; switchAuthTab('admin'); return; }
           currentStudent = profile; currentLessonIdx = 0;
-          COURSE = assignedCoursesFor(profile)[0] || 'html'; LESSONS = COURSE_CATALOG[COURSE].lessons;
+          COURSE = preferredCourse(profile); LESSONS = COURSE_CATALOG[COURSE].lessons;
           await loadStudentCertificates();
           await loadAssignedProjects();
           allStudentsMap[profile.username] = profile;
@@ -3775,26 +3791,52 @@
     /* ------------------------------------------------------------------------
        F. CHEAT SHEET
        ------------------------------------------------------------------------ */
+    const CHEAT_SHEETS = {
+      html: {
+        title: 'HTML Cheat Sheet', code: 'RL-HTML-001', h2: 'HTML Tags You Know', lang: 'HTML',
+        intro: 'A one-page reminder of every tag you use in the projects. You can print it or save it as a PDF.',
+        lead: 'Every tag has an opening part and a closing part with a slash, except <code>&lt;img&gt;</code> and <code>&lt;input&gt;</code>.',
+        sections: [
+          ['1. Page skeleton', `<!DOCTYPE html>\n<html>\n  <head>\n    <title>Page name</title>\n  </head>\n  <body>\n    (everything visible goes here)\n  </body>\n</html>`],
+          ['2. Text', `<h1>Main heading</h1>\n<h2>Section heading</h2>\n<p>A paragraph with <strong>bold</strong> and <em>slanted</em> words.</p>`],
+          ['3. Lists', `<ul>              <!-- bullets -->\n  <li>Item</li>\n</ul>\n\n<ol>              <!-- numbers -->\n  <li>Step</li>\n</ol>`],
+          ['4. Links and pictures', `<a href="https://example.com" target="_blank">Link text</a>\n<img src="picture.jpg" alt="Describe the picture">`],
+          ['5. Table', `<table border="1">\n  <tr><th>Label</th><th>Label</th></tr>\n  <tr><td>Cell</td><td>Cell</td></tr>\n</table>`],
+          ['6. Form', `<form>\n  <label for="name">Name:</label>\n  <input type="text" id="name">\n  <textarea id="message"></textarea>\n  <button type="submit">Send</button>\n</form>`]
+        ],
+        remember: ['Close every tag you open.', 'Put attribute values in double quotes.', 'Use one &lt;h1&gt; per page.']
+      },
+      python: {
+        title: 'Python Cheat Sheet', code: 'RL-PY-001', h2: 'Python Basics', lang: 'Python',
+        intro: 'A one-page reminder of the Python you use in the projects. You can print it or save it as a PDF.',
+        lead: 'Python uses <strong>indentation</strong> (4 spaces) to show which lines belong together. Lines that start a block end with a colon <code>:</code>.',
+        sections: [
+          ['1. Print and input', `print("Hello, world!")\nname = input("What is your name? ")\nprint("Nice to meet you,", name)`],
+          ['2. Variables and types', `age = 12            # whole number (int)\nprice = 4.5         # decimal number (float)\nname = "Sam"        # text (str)\nready = True        # True or False (bool)\nage = int(input("Age? "))   # turn typed text into a number`],
+          ['3. Maths', `a + b    a - b    a * b    a / b\na // b   # whole-number division\na % b    # remainder (7 % 2 is 1)\na ** b   # power (2 ** 3 is 8)`],
+          ['4. Text (strings)', `word = "robot"\nprint(len(word))          # 5\nprint(word.upper())       # ROBOT\nprint(word[0])            # r (first letter)\nprint(f"I like {word}s")  # put values inside text`],
+          ['5. Decisions (if)', `if score >= 80:\n    print("Great!")\nelif score >= 50:\n    print("Good try")\nelse:\n    print("Keep practising")`],
+          ['6. Loops', `for i in range(1, 6):   # 1, 2, 3, 4, 5\n    print(i)\n\nwhile lives > 0:\n    lives = lives - 1`],
+          ['7. Lists', `items = ["milk", "bread"]\nitems.append("eggs")      # add\nitems.remove("milk")      # remove\nprint(len(items))         # how many\nfor item in items:\n    print(item)`],
+          ['8. Dictionaries', `scores = {"Sam": 10, "Ann": 8}\nscores["Leo"] = 7         # add or change\nprint(scores["Sam"])      # 10\nfor name in scores:\n    print(name, scores[name])`],
+          ['9. Functions', `def greet(name):\n    return "Hello, " + name\n\nprint(greet("Sam"))`],
+          ['10. Random numbers', `import random\nnumber = random.randint(1, 50)   # a number from 1 to 50`]
+        ],
+        remember: ['Indent the lines inside if, for, while and def.', 'Put a colon <code>:</code> at the end of those lines.', '<code>=</code> stores a value. <code>==</code> compares two values.', 'Text needs quotes. Numbers do not.', 'Read the error message: it tells you the line number.']
+      }
+    };
     function renderCheatSheet() {
-      const sections = [
-        ['1. Page skeleton', `<!DOCTYPE html>\n<html>\n  <head>\n    <title>Page name</title>\n  </head>\n  <body>\n    (everything visible goes here)\n  </body>\n</html>`],
-        ['2. Text', `<h1>Main heading</h1>\n<h2>Section heading</h2>\n<p>A paragraph with <strong>bold</strong> and <em>slanted</em> words.</p>`],
-        ['3. Lists', `<ul>              <!-- bullets -->\n  <li>Item</li>\n</ul>\n\n<ol>              <!-- numbers -->\n  <li>Step</li>\n</ol>`],
-        ['4. Links and pictures', `<a href="https://example.com" target="_blank">Link text</a>\n<img src="picture.jpg" alt="Describe the picture">`],
-        ['5. Table', `<table border="1">\n  <tr><th>Label</th><th>Label</th></tr>\n  <tr><td>Cell</td><td>Cell</td></tr>\n</table>`],
-        ['6. Form', `<form>\n  <label for="name">Name:</label>\n  <input type="text" id="name">\n  <textarea id="message"></textarea>\n  <button type="submit">Send</button>\n</form>`]
-      ];
+      const S = CHEAT_SHEETS[COURSE] || CHEAT_SHEETS.html;
+      const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setText('sheet-title', S.title); setText('sheet-intro', S.intro);
+      setText('sheet-code', `RoboLearn Academy · ${S.code}`); setText('sheet-h2', S.h2);
       $('#print-sheet').innerHTML = `
-        <div class="eyebrow">RoboLearn Academy · RL-HTML-001</div>
-        <h2 style="margin:6px 0 8px;">HTML Cheat Sheet</h2>
-        <p class="muted" style="margin-bottom:18px;">Every tag has an opening part and a closing part with a slash, except <code>&lt;img&gt;</code> and <code>&lt;input&gt;</code>.</p>
-        ${sections.map(([h, c]) => `<h3 style="margin:18px 0 8px; font-size:1.05rem;">${h}</h3>${codeBlock('HTML', c)}`).join('')}
+        <div class="eyebrow">RoboLearn Academy · ${S.code}</div>
+        <h2 style="margin:6px 0 8px;">${S.title}</h2>
+        <p class="muted" style="margin-bottom:18px;">${S.lead}</p>
+        ${S.sections.map(([h, c]) => `<h3 style="margin:18px 0 8px; font-size:1.05rem;">${h}</h3>${codeBlock(S.lang, c)}`).join('')}
         <h3 style="margin:18px 0 8px; font-size:1.05rem;">Remember</h3>
-        <ul style="color:#c2d2e6; padding-left:20px;">
-          <li style="margin-bottom:6px;">Close every tag you open.</li>
-          <li style="margin-bottom:6px;">Put attribute values in double quotes.</li>
-          <li style="margin-bottom:6px;">Use one &lt;h1&gt; per page.</li>
-        </ul>
+        <ul style="color:#c2d2e6; padding-left:20px;">${S.remember.map(r => `<li style="margin-bottom:6px;">${r}</li>`).join('')}</ul>
       `;
     }
 
@@ -4059,6 +4101,47 @@
           const L = LESSONS[currentLessonIdx]; const lv = lessonLevelOf(L, currentLessonIdx, LESSONS.length);
           host.insertAdjacentHTML('afterbegin', `<div class="rl-steps"><div><b>1</b><span>Learn<small>Read the idea</small></span></div><div><b>2</b><span>Build<small>Write your code</small></span></div><div><b>3</b><span>Check<small>Press the Check button</small></span></div></div>`);
         } catch (e) { console.error(e); }
+      };
+    })();
+
+    /* ===== Course switcher (both assigned courses are always reachable) ===== */
+    function preferredCourse(profile) {
+      const a = assignedCoursesFor(profile); let s = null;
+      try { s = localStorage.getItem('rl:course:' + profile.uid); } catch (e) {}
+      return (s && a.includes(s)) ? s : (a[0] || 'html');
+    }
+    function renderCourseSwitchers() {
+      if (!currentStudent) return;
+      const ids = assignedCoursesFor(currentStudent);
+      const tabs = ids.length < 2 ? '' : `<div class="rl-switch" role="tablist" aria-label="Choose a course">${ids.map(id => {
+        const c = COURSE_CATALOG[id], total = c.lessons.length, done = doneCount(currentStudent, id), pct = total ? Math.round(done / total * 100) : 0;
+        return `<button type="button" role="tab" aria-selected="${id === COURSE}" class="rl-tab ${id === COURSE ? 'active' : ''}" onclick="switchCourse('${id}')"><span class="rl-tab-ico">${c.icon}</span><span><b>${esc(c.title)}</b><small>${done}/${total} lessons · ${pct}%</small></span></button>`;
+      }).join('')}</div>`;
+      const home = document.getElementById('switch-home');
+      if (home) home.innerHTML = tabs ? `<p class="rl-switch-cap">You have ${ids.length} courses. Tap one to switch.</p>${tabs}` : '';
+      ['switch-courses', 'switch-sheet'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = tabs; });
+      const h4 = Array.from(document.querySelectorAll('.sidegroup h4')).find(h => /^Jump to a lesson/.test(h.textContent));
+      if (h4) h4.textContent = `Jump to a lesson · ${COURSE_CATALOG[COURSE].short}`;
+      const step2 = document.querySelector('.how-strip .how-step:nth-child(2) span');
+      if (step2) step2.textContent = COURSE === 'python' ? 'Write your own Python code in the editor.' : 'Type your own page in the editor and watch it appear.';
+    }
+    window.switchCourse = function (id) {
+      if (!currentStudent || id === COURSE || !assignedCoursesFor(currentStudent).includes(id)) return;
+      flushVisibleDraft();
+      COURSE = id; LESSONS = COURSE_CATALOG[id].lessons;
+      const ni = nextLessonIdx(); currentLessonIdx = ni >= 0 ? ni : 0;
+      try { localStorage.setItem('rl:course:' + currentStudent.uid, id); } catch (e) {}
+      syncStudentUI(true);
+      if ($('#resources').classList.contains('active')) renderCheatSheet();
+      showToast(`Now viewing ${COURSE_CATALOG[id].title}`, COURSE_CATALOG[id].icon);
+    };
+    (function () {
+      const _sync = syncStudentUI;
+      syncStudentUI = function (r) { _sync(r); renderCourseSwitchers(); };
+      const _open = window.openCourse;
+      window.openCourse = function (id) {
+        if (!currentStudent || !assignedCoursesFor(currentStudent).includes(id)) { _open(id); return; }
+        _open(id); try { localStorage.setItem('rl:course:' + currentStudent.uid, id); } catch (e) {}
       };
     })();
 </script>
