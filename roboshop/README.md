@@ -4,13 +4,13 @@ RoboShop is currently in **LOCAL TEST MODE**. This mode intentionally has no ema
 
 ## Pages
 - `index.html`: parent demo shop, basket and sample order form.
-- `sir.html`: open Sir/Owner test dashboard with demo package management, fake bank-detail editor, sample payment approval and expense tracking.
-- `exco.html`: open EXCO test dashboard with sample orders and fulfilment status controls.
+- `sir.html`: open Sir/Owner test dashboard focused first on parent orders, payment confirmations and financial summaries. Sir can also add, edit, show or hide packages, manage fake demo bank details and record demo expenses.
+- `exco.html`: open EXCO test dashboard where EXCO can add, edit, show or hide packages, view sample orders and update fulfilment status.
 
 ## Test mode behavior
 - All three pages use `demo.js`, not the Supabase-connected `app.js`.
 - Sample orders, packages, expenses and settings are saved in the current browser's `localStorage`.
-- Use the same browser and same browser profile to see a parent demo order appear in the Sir and EXCO demo dashboards.
+- Use the same browser and same browser profile to see a parent demo order appear in the Sir and EXCO demo dashboards, and to see packages added by EXCO or Sir on the parent shop.
 - Different devices or browsers will not share the demo data.
 - The top-of-page TEST MODE banner must remain visible while this mode is active.
 - Bank details shown in demo mode are fake placeholders. Do not enter a real school bank account.
