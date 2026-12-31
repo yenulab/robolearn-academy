@@ -188,3 +188,25 @@ select 'Example package — edit before publishing',
 'This is a placeholder. Sir should replace the name, description and price before making it visible.',
 0,'▦',false
 where not exists(select 1 from public.products);
+
+-- Shared EXCO team account setup metadata. The setup code hash is never readable by browsers.
+create table if not exists public.staff_access (
+  singleton boolean primary key default true check (singleton),
+  exco_email text not null default '',
+  activation_code_hash text,
+  activation_expires_at timestamptz,
+  activated_at timestamptz,
+  activation_attempts integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+insert into public.staff_access(singleton) values(true) on conflict(singleton) do nothing;
+alter table public.staff_access enable row level security;
+revoke all on public.staff_access from anon, authenticated;
+grant select, update on public.staff_access to authenticated;
+drop policy if exists staff_access_sir_select on public.staff_access;
+create policy staff_access_sir_select on public.staff_access for select to authenticated
+using (((select auth.jwt())->'app_metadata'->>'role')='sir');
+drop policy if exists staff_access_sir_update on public.staff_access;
+create policy staff_access_sir_update on public.staff_access for update to authenticated
+using (((select auth.jwt())->'app_metadata'->>'role')='sir')
+with check (((select auth.jwt())->'app_metadata'->>'role')='sir');
