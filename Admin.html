@@ -3052,7 +3052,44 @@
       currentUID: auth.currentUser?.uid || "NOT SIGNED IN",
       expectedAdminUID: ADMIN_UID,
       isAdmin: auth.currentUser?.uid === ADMIN_UID
-    });    window.testRoboLearnReads = async () => {
+    });    window.testRoboLearnWrite = async () => {
+      const testId = '__robolearn_admin_permission_test__';
+      const testRef = doc(db, 'students', testId);
+      const report = { write: 'not tested', delete: 'not tested' };
+      try {
+        const existing = await getDoc(testRef);
+        if (existing.exists()) {
+          report.write = 'skipped: test document already exists; no data changed';
+          console.table(report);
+          return report;
+        }
+        await setDoc(testRef, {
+          uid: testId,
+          username: '__permission_test__',
+          name: 'Temporary permission test',
+          email: 'permission-test@example.invalid',
+          createdAt: new Date().toISOString()
+        });
+        report.write = 'success';
+        await deleteDoc(testRef);
+        report.delete = 'success';
+      } catch (error) {
+        report.errorCode = error.code || 'unknown';
+        report.errorMessage = error.message || String(error);
+        try {
+          const check = await getDoc(testRef);
+          if (check.exists()) {
+            await deleteDoc(testRef);
+            report.cleanup = 'temporary test document deleted';
+          }
+        } catch (cleanupError) {
+          report.cleanup = 'failed: ' + (cleanupError.code || cleanupError.message || String(cleanupError));
+        }
+      }
+      console.table(report);
+      return report;
+    };
+    window.testRoboLearnReads = async () => {
       const collections = ['students', 'projectAssignments', 'courseProjects', 'projectCompletions', 'certificates', 'courses'];
       const results = {};
       for (const name of collections) {
