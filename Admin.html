@@ -3052,7 +3052,21 @@
       currentUID: auth.currentUser?.uid || "NOT SIGNED IN",
       expectedAdminUID: ADMIN_UID,
       isAdmin: auth.currentUser?.uid === ADMIN_UID
-    });
+    });    window.testRoboLearnReads = async () => {
+      const collections = ['students', 'projectAssignments', 'courseProjects', 'projectCompletions', 'certificates', 'courses'];
+      const results = {};
+      for (const name of collections) {
+        try {
+          const snap = await getDocs(collection(db, name));
+          results[name] = { ok: true, documents: snap.size };
+        } catch (error) {
+          results[name] = { ok: false, code: error.code || 'unknown', message: error.message || String(error) };
+        }
+      }
+      console.table(results);
+      return results;
+    };
+
     let firebaseReady = true;
     const POINTS_PER_PROJECT = 50;
     let COURSE = 'html';
