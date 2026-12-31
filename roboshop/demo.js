@@ -99,9 +99,18 @@ function metrics(){
   const pending=data.orders.filter(o=>["unpaid","verification_pending"].includes(o.payment_status)).length;
   return '<section class="metrics"><div class="metric"><span>Confirmed demo income</span><strong>'+money(income)+'</strong><span>Approved test payments only</span></div><div class="metric"><span>Demo expenses</span><strong>'+money(expenses)+'</strong><span>Entries saved in this browser</span></div><div class="metric"><span>Demo recorded balance</span><strong>'+money(income-expenses)+'</strong><span>Income minus demo expenses</span></div><div class="metric"><span>Payments to review</span><strong>'+pending+'</strong><span>Not counted as income</span></div></section>';
 }
-function ordersTable(isSir){
-  const rows=data.orders.map(o=>'<tr><td><strong>'+esc(o.order_code)+'</strong><br><span class="muted">'+new Date(o.created_at).toLocaleString()+'</span></td><td>'+esc(o.parent_name)+'<br>'+esc(o.student_name)+' · '+esc(o.student_class)+'<br>'+esc(o.phone)+'</td><td>'+(o.items||[]).map(i=>esc(i.name)+' × '+Number(i.quantity)).join("<br>")+'</td><td><strong>'+money(o.total)+'</strong></td><td><span class="status '+esc(o.payment_status)+'">'+title(o.payment_status)+'</span><br><span class="muted">'+title(o.payment_method)+'</span>'+(o.payment_reference?'<br>Ref: '+esc(o.payment_reference):"")+'</td><td>'+title(o.order_status)+'</td><td><div class="actions">'+(isSir?'<button class="btn small" data-pay="'+esc(o.id)+'" data-status="paid">Confirm received</button><button class="btn danger small" data-pay="'+esc(o.id)+'" data-status="rejected">Reject</button>':"")+'<select data-order="'+esc(o.id)+'"><option value="">Change status</option>'+["new","processing","ready","completed","cancelled"].map(v=>'<option value="'+v+'">'+title(v)+'</option>').join("")+'</select></div></td></tr>').join("");
-  return '<section class="panel"><div class="panel-head"><h2>Demo orders</h2><span class="muted small">'+data.orders.length+' order(s)</span></div>'+(rows?'<div class="table-wrap"><table><thead><tr><th>Reference</th><th>Parent / student</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">No demo orders yet. Place one from the parent shop.</div>')+'</section>';
+function ordersTiles(isSir){
+  const tiles=data.orders.map(o=>{
+    const items=(o.items||[]).map(i=>'<div class="order-item"><span>'+esc(i.name)+' <span class="muted">× '+Number(i.quantity)+'</span></span><strong>'+money(Number(i.unit_price)*Number(i.quantity))+'</strong></div>').join("");
+    const paymentLabel=o.payment_method==="bank_transfer"?"Bank transfer":"Pay at school";
+    return '<article class="order-tile"><div class="order-tile-top"><div><span class="eyebrow">ORDER</span><h3>'+esc(o.order_code)+'</h3><span class="muted small">'+new Date(o.created_at).toLocaleString()+'</span></div><div class="order-total"><span class="muted small">ORDER TOTAL</span><strong>'+money(o.total)+'</strong></div></div>'+
+      '<div class="order-people"><div><span class="muted small">PARENT / GUARDIAN</span><strong>'+esc(o.parent_name)+'</strong><span class="muted small">'+esc(o.phone)+'</span></div><div><span class="muted small">STUDENT</span><strong>'+esc(o.student_name)+'</strong><span class="muted small">'+esc(o.student_class)+'</span></div></div>'+
+      '<div class="order-items">'+items+'</div>'+
+      '<div class="order-statuses"><div><span class="muted small">PAYMENT</span><br><span class="status '+esc(o.payment_status)+'">'+title(o.payment_status)+'</span><span class="muted small status-note">'+paymentLabel+(o.payment_reference?' · Ref: '+esc(o.payment_reference):'')+'</span></div><div><span class="muted small">FULFILMENT</span><br><span class="status">'+title(o.order_status)+'</span></div></div>'+
+      '<div class="order-actions"><div class="payment-actions"><button class="btn small" data-pay="'+esc(o.id)+'" data-status="paid">Confirm received</button><button class="btn danger small" data-pay="'+esc(o.id)+'" data-status="rejected">Reject payment</button><button class="btn ghost small" data-pay="'+esc(o.id)+'" data-status="unpaid">Mark unpaid</button></div><label class="status-control"><span class="muted small">Update order</span><select data-order="'+esc(o.id)+'"><option value="">Change status…</option>'+["new","processing","ready","completed","cancelled"].map(v=>'<option value="'+v+'">'+title(v)+'</option>').join("")+'</select></label></div>'+
+    '</article>';
+  }).join("");
+  return '<section class="panel orders-panel"><div class="panel-head"><div><h2>Parent orders</h2><span class="muted small">Each order is shown as an individual tile</span></div><span class="muted small">'+data.orders.length+' order(s)</span></div>'+(tiles?'<div class="order-tiles">'+tiles+'</div>':'<div class="empty">No demo orders yet. Place one from the parent shop and it will appear here as a tile.</div>')+'</section>';
 }
 function productsPanel(){
   return '<section class="panel"><h2>Manage demo packages</h2><p class="muted small">Changes here affect this browser’s demo shop only.</p><form id="product-form" class="stack"><input type="hidden" name="id"><div class="field"><label>Package name</label><input name="name" maxlength="100" required></div><div class="field"><label>Description</label><textarea name="description" maxlength="500"></textarea></div><div class="form-grid"><div class="field"><label>Sample price (LKR)</label><input name="price" type="number" min="0" step=".01" required></div><div class="field"><label>Icon</label><input name="icon" maxlength="4" value="▦"></div></div><label class="small"><input name="active" type="checkbox" checked> Show in demo shop</label><button class="btn">Save demo package</button></form><div class="divider"></div>'+data.products.map(p=>'<div class="product-line"><span><strong>'+esc(p.name)+'</strong><br><span class="muted small">'+money(p.price)+' · '+(p.is_active?"Visible":"Hidden")+'</span></span><div class="actions"><button class="btn secondary small" data-edit="'+esc(p.id)+'">Edit</button><button class="btn ghost small" data-toggle="'+esc(p.id)+'" data-active="'+(!p.is_active)+'">'+(p.is_active?"Hide":"Show")+'</button></div></div>').join("")+'</section>';
@@ -115,17 +124,48 @@ function expensePanel(){
 }
 function renderDashboard(isSir){
   const headingText=isSir?"Sir / Owner dashboard":"EXCO dashboard";
-  app.innerHTML='<section class="dashboard"><div><p class="eyebrow">'+headingText+' · Demo</p><h1>'+(isSir?'Orders & payments':'Orders & packages')+'</h1><p class="muted">'+(isSir?'Main view: parent orders, payment confirmations and fulfilment. Package controls are below.':'Manage packages for the parent shop and keep orders moving. Payment approvals and bank settings stay with Sir.')+'</p></div><div class="actions"><button id="reset-demo" class="btn danger small">Reset demo data</button><a class="btn secondary" href="./index.html">Open parent shop</a></div></section>'+
-    metrics()+ordersTable(isSir)+
-    (isSir?'<div class="admin-grid"><div class="stack">'+productsPanel()+expensePanel()+'</div>'+settingsPanel()+'</div>':'<div class="admin-grid"><div class="stack">'+productsPanel()+'</div><section class="panel"><h2>EXCO responsibilities</h2><p class="muted small">Add, edit, publish or hide packages for parents. Update order fulfilment below. Payment approval, financial expenses and bank settings remain on the Sir / Owner dashboard.</p></section></div>');
-  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{const o=data.orders.find(x=>x.id===b.dataset.pay);if(!o)return;o.payment_status=b.dataset.status;if(b.dataset.status==="paid")o.payment_confirmed_at=new Date().toISOString();else o.payment_confirmed_at=null;save();renderDashboard(isSir);toast("Demo payment status updated")});
-  document.querySelectorAll("[data-order]").forEach(s=>s.onchange=()=>{const o=data.orders.find(x=>x.id===s.dataset.order);if(!o||!s.value)return;o.order_status=s.value;save();renderDashboard(isSir);toast("Demo order status updated")});
-  document.querySelector("#settings-form")?.addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget);data.settings={...data.settings,store_name:f.get("store_name"),bank_name:f.get("bank_name"),bank_account_name:f.get("bank_account_name"),bank_account_number:f.get("bank_account_number"),bank_branch:f.get("bank_branch"),bank_instructions:f.get("bank_instructions"),shop_open:f.get("open")==="on"};save();toast("Demo settings saved");renderDashboard(true)});
-  document.querySelector("#expense-form")?.addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget);data.expenses.unshift({id:uid(),title:f.get("title"),amount:Number(f.get("amount")),notes:f.get("notes"),created_at:new Date().toISOString()});save();renderDashboard(true);toast("Demo expense saved")});
-  document.querySelector("#product-form")?.addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget);const p={id:f.get("id")||uid(),name:f.get("name"),description:f.get("description"),price:Number(f.get("price")),icon:f.get("icon")||"▦",is_active:f.get("active")==="on"};const i=data.products.findIndex(x=>x.id===p.id);if(i>=0)data.products[i]=p;else data.products.unshift(p);save();renderDashboard(isSir);toast("Demo package saved")});
-  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const p=data.products.find(x=>x.id===b.dataset.edit);const f=document.querySelector("#product-form");f.elements.id.value=p.id;f.elements.name.value=p.name;f.elements.description.value=p.description;f.elements.price.value=p.price;f.elements.icon.value=p.icon;f.elements.active.checked=p.is_active;f.scrollIntoView({behavior:"smooth",block:"center"})});
-  document.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>{const p=data.products.find(x=>x.id===b.dataset.toggle);if(!p)return;p.is_active=b.dataset.active==="true";save();renderDashboard(isSir)});
-  document.querySelector("#reset-demo").onclick=()=>{if(!confirm("Reset this browser’s RoboShop demo data? Demo orders, expenses and package edits will be cleared."))return;data=seed();save();toast("Demo data reset");renderDashboard(isSir)};
+  app.innerHTML='<section class="dashboard"><div><p class="eyebrow">'+headingText+' · Demo</p><h1>'+(isSir?'Orders at a glance':'Shop control centre')+'</h1><p class="muted">'+(isSir?'Your main view is the order board. Every parent order appears in its own tile, with payment and fulfilment controls.':'EXCO has full demo editing access: packages, orders, payment statuses, bank/shop settings and expense records.')+'</p></div><div class="actions"><button id="reset-demo" class="btn danger small">Reset demo data</button><a class="btn secondary" href="./index.html">Open parent shop</a></div></section>'+
+    ordersTiles(isSir)+metrics()+
+    '<div class="admin-grid"><div class="stack">'+productsPanel()+expensePanel()+'</div><div class="stack">'+settingsPanel()+'<section class="panel"><h2>Dashboard access</h2><p class="muted small">'+(isSir?'Sir / Owner can review every order first, confirm or reject payments, update fulfilment, and manage every shop setting.':'EXCO can manage all demo shop content and records, including packages, order statuses, payment statuses, settings and expenses. This is unrestricted demo access only.')+'</p></section></div></div>';
+  document.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{
+    const o=data.orders.find(x=>x.id===b.dataset.pay);if(!o)return;
+    o.payment_status=b.dataset.status;
+    if(b.dataset.status==="paid")o.payment_confirmed_at=new Date().toISOString();else o.payment_confirmed_at=null;
+    save();renderDashboard(isSir);toast("Demo payment status updated");
+  });
+  document.querySelectorAll("[data-order]").forEach(s=>s.onchange=()=>{
+    const o=data.orders.find(x=>x.id===s.dataset.order);if(!o||!s.value)return;
+    o.order_status=s.value;save();renderDashboard(isSir);toast("Demo order status updated");
+  });
+  document.querySelector("#settings-form")?.addEventListener("submit",e=>{
+    e.preventDefault();const f=new FormData(e.currentTarget);
+    data.settings={...data.settings,store_name:f.get("store_name"),bank_name:f.get("bank_name"),bank_account_name:f.get("bank_account_name"),bank_account_number:f.get("bank_account_number"),bank_branch:f.get("bank_branch"),bank_instructions:f.get("bank_instructions"),shop_open:f.get("open")==="on"};
+    save();toast("Demo settings saved");renderDashboard(isSir);
+  });
+  document.querySelector("#expense-form")?.addEventListener("submit",e=>{
+    e.preventDefault();const f=new FormData(e.currentTarget);
+    data.expenses.unshift({id:uid(),title:f.get("title"),amount:Number(f.get("amount")),notes:f.get("notes"),created_at:new Date().toISOString()});
+    save();renderDashboard(isSir);toast("Demo expense saved");
+  });
+  document.querySelector("#product-form")?.addEventListener("submit",e=>{
+    e.preventDefault();const f=new FormData(e.currentTarget);
+    const p={id:f.get("id")||uid(),name:f.get("name"),description:f.get("description"),price:Number(f.get("price")),icon:f.get("icon")||"▦",is_active:f.get("active")==="on"};
+    const i=data.products.findIndex(x=>x.id===p.id);if(i>=0)data.products[i]=p;else data.products.unshift(p);
+    save();renderDashboard(isSir);toast("Demo package saved");
+  });
+  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{
+    const p=data.products.find(x=>x.id===b.dataset.edit);const f=document.querySelector("#product-form");if(!p||!f)return;
+    f.elements.id.value=p.id;f.elements.name.value=p.name;f.elements.description.value=p.description;f.elements.price.value=p.price;f.elements.icon.value=p.icon;f.elements.active.checked=p.is_active;
+    f.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  document.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>{
+    const p=data.products.find(x=>x.id===b.dataset.toggle);if(!p)return;
+    p.is_active=b.dataset.active==="true";save();renderDashboard(isSir);
+  });
+  document.querySelector("#reset-demo").onclick=()=>{
+    if(!confirm("Reset this browser’s RoboShop demo data? Demo orders, expenses, settings and package edits will be cleared."))return;
+    data=seed();save();toast("Demo data reset");renderDashboard(isSir);
+  };
 }
 function boot(){
   banner();
