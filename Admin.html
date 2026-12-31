@@ -3044,6 +3044,15 @@
     const firebaseApp = initializeApp(firebaseConfig);
     const auth = getAuth(firebaseApp);
     const db = getFirestore(firebaseApp);
+
+    // Temporary Firebase diagnostics: inspect the actual module-scoped session.
+    window.checkRoboLearnFirebase = () => ({
+      projectId: firebaseApp.options.projectId,
+      signedIn: !!auth.currentUser,
+      currentUID: auth.currentUser?.uid || "NOT SIGNED IN",
+      expectedAdminUID: ADMIN_UID,
+      isAdmin: auth.currentUser?.uid === ADMIN_UID
+    });
     let firebaseReady = true;
     const POINTS_PER_PROJECT = 50;
     let COURSE = 'html';
