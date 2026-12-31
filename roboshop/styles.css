@@ -4,3 +4,32 @@
 
 .orders-panel{padding:20px}.order-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:13px}.order-tile{min-width:0;border:1px solid #e3e9e1;border-radius:11px;padding:16px;background:#fcfdfb;display:flex;flex-direction:column;gap:14px}.order-tile-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.order-tile-top .eyebrow{font-size:9px;margin:0 0 5px}.order-tile-top h3{font-size:17px;letter-spacing:-.02em;margin:0 0 4px}.order-total{text-align:right;white-space:nowrap}.order-total span{display:block;font-size:9px;letter-spacing:.1em}.order-total strong{font-size:20px;display:block;margin-top:4px}.order-people{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;background:#f4f7f3;border-radius:8px}.order-people>div{min-width:0;display:grid;gap:4px}.order-people strong{font-size:13px;overflow-wrap:anywhere}.order-people span{font-size:11px;overflow-wrap:anywhere}.order-items{display:grid;gap:7px}.order-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-size:12px;padding-bottom:7px;border-bottom:1px solid #edf0eb}.order-item:last-child{border-bottom:0;padding-bottom:0}.order-item strong{white-space:nowrap}.order-statuses{display:grid;grid-template-columns:1fr 1fr;gap:10px}.order-statuses>div{min-width:0}.order-statuses .status{margin-top:4px}.status-note{display:block;margin-top:5px;overflow-wrap:anywhere}.order-actions{border-top:1px solid #e9eee7;padding-top:12px;display:grid;gap:10px}.payment-actions{display:flex;flex-wrap:wrap;gap:6px}.payment-actions .btn{flex:1 1 auto}.status-control{display:flex;align-items:center;justify-content:space-between;gap:10px}.status-control select{max-width:180px;min-width:135px;padding:8px;border:1px solid #dfe4dd;border-radius:7px;background:#fff;font:inherit;font-size:11px}.orders-panel .panel-head{align-items:flex-end}.orders-panel .panel-head h2{margin-bottom:4px}.orders-panel .panel-head>span{white-space:nowrap}.dashboard{margin-bottom:18px}.metrics{margin-top:16px}
 @media(max-width:520px){.order-tiles{grid-template-columns:1fr}.order-people{grid-template-columns:1fr 1fr}.order-actions .payment-actions .btn{flex:1 1 42%}.status-control{align-items:flex-start;flex-direction:column}.status-control select{max-width:none;width:100%}.orders-panel{padding:14px}}
+
+/* Shared live dashboard refinements */
+*{min-width:0}
+h1,h2,h3,p,label,button,a,span,strong,td,th{overflow-wrap:anywhere}
+.field input,.field textarea,.field select{min-width:0;max-width:100%}
+.form-grid>*{min-width:0}
+.admin-grid{align-items:start}
+.product-line{flex-wrap:wrap}
+.product-line>span{flex:1 1 180px}
+.orders-section{margin:24px 0}
+.orders-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.order-tile{min-width:0;background:#fff;border:1px solid #e2e7e0;border-radius:14px;padding:18px;box-shadow:0 2px 10px #20352808}
+.order-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:14px;border-bottom:1px solid #edf0eb}
+.order-top .eyebrow{margin-bottom:5px}
+.order-top h3{font-size:18px;margin:0 0 4px;letter-spacing:-.02em}
+.order-total{font-size:20px;white-space:nowrap;color:#294333}
+.order-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px 0}
+.order-details>div{display:grid;gap:4px;align-content:start}
+.detail-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:750;color:#859085}
+.order-details strong{font-size:13px;line-height:1.45}
+.order-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-top:13px;border-top:1px solid #edf0eb}
+.order-bottom>div:first-child{min-width:0}
+.order-controls{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.order-controls select{max-width:170px;min-width:145px;padding:8px;border:1px solid #dfe4dd;border-radius:8px;background:#fff;font:inherit;font-size:12px}
+.order-bottom .status{margin:2px 3px 2px 0}
+.order-bottom p{margin:7px 0 0}
+.dashboard{align-items:center}
+@media(max-width:850px){.orders-grid{grid-template-columns:1fr}.order-bottom{align-items:flex-start;flex-direction:column}.order-controls{justify-content:flex-start}.order-controls select{max-width:100%}}
+@media(max-width:520px){.order-details{grid-template-columns:1fr 1fr}.order-top{flex-direction:column}.order-total{font-size:18px}.topbar{height:auto;min-height:68px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}.topbar nav{flex-wrap:wrap}}
