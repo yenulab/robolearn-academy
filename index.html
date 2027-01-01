@@ -4014,23 +4014,39 @@
     };
     async function loadAssignedProjects() {
       if(!auth.currentUser || auth.currentUser.uid===ADMIN_UID) return;
+      const uid=auth.currentUser.uid;
       const host=$('#student-assigned-projects');
       if(host) host.innerHTML='<article class="panel"><p class="muted">Loading your assignments…</p></article>';
       try {
-        const snap=await getDocs(query(collection(db,'projectAssignments'),where('studentUid','==',auth.currentUser.uid)));
-        const rows=snap.docs.map(d=>d.data());
+        const snap=await getDocs(query(collection(db,'projectAssignments'),where('studentUid','==',uid)));
         const items=[];
-        for(const row of rows) {
-          const ps=await getDoc(doc(db,'courseProjects',row.projectId));
-          if(!ps.exists()) continue;
-          const cs=await getDoc(doc(db,'projectCompletions',`${auth.currentUser.uid}_${row.projectId}`));
-          items.push({...ps.data(),completed:cs.exists(),review:cs.exists()?cs.data():null});
+        for(const assignmentDoc of snap.docs) {
+          const row=assignmentDoc.data();
+          const projectId=String(row.projectId || '').trim();
+          if(!projectId) { console.warn('RoboLearn: assignment has no projectId',assignmentDoc.id); continue; }
+          let ps;
+          try {
+            ps=await getDoc(doc(db,'courseProjects',projectId));
+          } catch(projectError) {
+            console.error('RoboLearn: cannot read assigned courseProjects document',projectId,projectError);
+            throw projectError;
+          }
+          if(!ps.exists()) { console.warn('RoboLearn: assigned project document is missing',projectId); continue; }
+          let completion=null;
+          try {
+            const cs=await getDoc(doc(db,'projectCompletions',`${uid}_${projectId}`));
+            if(cs.exists()) completion=cs.data();
+          } catch(completionError) {
+            // A completion-read rule must not hide the assigned project itself.
+            console.warn('RoboLearn: completion status unavailable for',projectId,completionError);
+          }
+          items.push({...ps.data(),id:ps.id,completed:!!completion,review:completion});
         }
         studentAssignedProjects=items;
         renderStudentAssignedProjects();
       } catch(e) {
-        console.error(e);
-        if(host) host.innerHTML='<article class="panel"><p class="muted">Could not load assigned projects. Ask your instructor to check the Firestore rules.</p></article>';
+        console.error('RoboLearn assigned-project loading failed:',e.code||'',e.message||e);
+        if(host) host.innerHTML='<article class="panel"><p class="muted">Could not load your assignments. Please ask your instructor to check the projectAssignments and courseProjects read permissions.</p></article>';
       }
     }
     function renderStudentAssignedProjects() {
